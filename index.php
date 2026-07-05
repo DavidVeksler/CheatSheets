@@ -73,6 +73,7 @@ $categoryMap = [
     'personal-cybersecurity.html' => 'Security & Privacy',
     'post-quantum-cryptography.html' => 'Security & Privacy',
     'privacy-data-broker-opt-out.html' => 'Security & Privacy',
+    'security-theater-audit.html' => 'Risk & Preparedness',
 
     // Bitcoin & Finance
     'bitcoin-exchanges-cards.html' => 'Bitcoin & Finance',
@@ -174,6 +175,7 @@ $categoryStyles = [
     'AI & Safety'             => ['color' => '#0891b2', 'bg' => '#cffafe', 'icon' => 'bi-robot'],
     'Software & DevOps'       => ['color' => '#4338ca', 'bg' => '#e0e7ff', 'icon' => 'bi-terminal-fill'],
     'Security & Privacy'      => ['color' => '#dc2626', 'bg' => '#fee2e2', 'icon' => 'bi-shield-lock-fill'],
+    'Risk & Preparedness'     => ['color' => '#b45309', 'bg' => '#fef3c7', 'icon' => 'bi-exclamation-triangle-fill'],
     'Bitcoin & Finance'       => ['color' => '#d97706', 'bg' => '#fef3c7', 'icon' => 'bi-currency-bitcoin'],
     'Martial Arts & Strategy' => ['color' => '#9f1239', 'bg' => '#ffe4e6', 'icon' => 'bi-person-arms-up'],
     'Firearms & Military'     => ['color' => '#3f6212', 'bg' => '#ecfccb', 'icon' => 'bi-crosshair2'],
