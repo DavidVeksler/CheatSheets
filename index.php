@@ -74,6 +74,9 @@ $categoryMap = [
     'post-quantum-cryptography.html' => 'Security & Privacy',
     'privacy-data-broker-opt-out.html' => 'Security & Privacy',
 
+    // Risk & Preparedness
+    'parents-threat-model.html' => 'Risk & Preparedness',
+
     // Bitcoin & Finance
     'bitcoin-exchanges-cards.html' => 'Bitcoin & Finance',
     'bitcoin-self-custody-guide.html' => 'Bitcoin & Finance',
