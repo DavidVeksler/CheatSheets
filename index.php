@@ -164,6 +164,7 @@ $categoryMap = [
     // Life Admin & Consumer Defense
     'auto-repair-decoder.html' => 'Life Admin & Consumer Defense',
     'death-logistics.html' => 'Life Admin & Consumer Defense',
+    'first-employee-checklist.html' => 'Life Admin & Consumer Defense',
     'flight-disruption-playbook.html' => 'Life Admin & Consumer Defense',
     'scam-defense-for-parents.html' => 'Life Admin & Consumer Defense',
 ];
