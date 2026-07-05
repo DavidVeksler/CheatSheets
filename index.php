@@ -83,6 +83,7 @@ $categoryMap = [
     'housing-comparison.html' => 'Bitcoin & Finance',
     'index-investing-tax-advantaged.html' => 'Bitcoin & Finance',
     'lifestyle-calculator.html' => 'Bitcoin & Finance',
+    'the-cliff-map.html' => 'Bitcoin & Finance',
 
     // Martial Arts & Strategy
     'art-of-war-sun-tzu.html' => 'Martial Arts & Strategy',
