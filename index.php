@@ -121,6 +121,7 @@ $categoryMap = [
     'weightloss-cheatsheet.html' => 'Health & Fitness',
 
     // Philosophy & Religion
+    'amish-technology-decisions.html' => 'Philosophy & Religion',
     'anatta-not-self.html' => 'Philosophy & Religion',
     'anapanasati-mindfulness-of-breathing.html' => 'Philosophy & Religion',
     'anger-buddhist-cognitive-debugging.html' => 'Philosophy & Religion',
