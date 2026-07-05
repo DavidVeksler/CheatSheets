@@ -104,6 +104,9 @@ $categoryMap = [
     'emergency-radio-card.html' => 'Radio',
     'ham-radio-technician.html' => 'Radio',
 
+    // Risk & Preparedness
+    'celestial-navigation.html' => 'Risk & Preparedness',
+
     // Health & Fitness
     'cycling.html' => 'Health & Fitness',
     'er-triage.html' => 'Health & Fitness',
