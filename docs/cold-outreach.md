@@ -140,7 +140,7 @@ From: `David Veksler <davidleoveksler@gmail.com>` (the default).
 
 ## 7. Reconcile (start of every run)
 
-Search Gmail (MCP `search_threads`) by each address in `plan`'s `watch_addresses`, never by bare domain:
+Search Gmail (MCP `search_threads`) by each address in `plan`'s `watch_addresses`, never by bare domain. Find live links with `python scripts/check_outreach_links.py` (fetches every sent `hook_url`; prints `NEW`, `KNOWN`, `MISSING` and `UNFETCHED` rows, writes nothing):
 
 | Observation | Record |
 |---|---|
