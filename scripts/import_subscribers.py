@@ -30,7 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import newsletter_d1 as D  # noqa: E402
 
-SSH = os.environ.get("CS_SSH", "johngalt@198.211.102.9")
+SSH = os.environ.get("CS_SSH", "johngalt@161.35.254.46")
 DOCROOT = "/var/www/cheatsheets.davidveksler.com/htdocs"
 FILES = {"subscribers": DOCROOT + "/.subscribers.jsonl", "confirmed": DOCROOT + "/.confirmed.jsonl"}
 BATCH = 200

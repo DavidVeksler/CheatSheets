@@ -39,7 +39,7 @@ import cf_parity as P  # noqa: E402
 from url_rename import CLEAN_PAGES, REDIRECTS, rename_links  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-DROPLET_IP = os.environ.get("CS_DROPLET_IP", "198.211.102.9")
+DROPLET_IP = os.environ.get("CS_DROPLET_IP", "161.35.254.46")
 HOST = "cheatsheets.davidveksler.com"
 GH = "https://github.com/DavidVeksler/CheatSheets"
 

@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORMS = ROOT / "workers" / "forms"
-SSH = os.environ.get("CS_SSH", "johngalt@198.211.102.9")
+SSH = os.environ.get("CS_SSH", "johngalt@161.35.254.46")
 ENV_FILE = "/var/www/cheatsheets.davidveksler.com/htdocs/.newsletter.env"
 # RESEND_SEGMENT_ID stays out: only scripts/newsletter_sync.py uses it, from ~/Projects/.resend.env.
 KEYS = ["NEWSLETTER_TOKEN_SECRET", "RESEND_SENDING_KEY", "CHEATSHEET_NOTIFY_EMAIL"]
