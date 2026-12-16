@@ -73,8 +73,9 @@ def tier_html(data: dict, t: str) -> str:
 
 
 def rich(data: dict, s: str) -> str:
-    """Mini-markup to HTML: 10^n superscripts, _emphasis_, {A}/{B}/{C} provenance tags."""
+    """Mini-markup to HTML: 10^n superscripts, _emphasis_, [text](https://url) links, {A}/{B}/{C} provenance tags."""
     out = html.escape(s, quote=False)
+    out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
     out = re.sub(r"10\^(-?\d+)", r"10<sup>\1</sup>", out)
     out = re.sub(r"(?<![\w/])_([^_]+)_(?!\w)", r"<em>\1</em>", out)
     out = re.sub(r" ?\{([ABC])\}", lambda m: tier_html(data, m.group(1)), out)
@@ -83,6 +84,7 @@ def rich(data: dict, s: str) -> str:
 
 def plain(s: str) -> str:
     s = re.sub(r" ?\{[ABC]\}", "", s)
+    s = re.sub(r"\[([^\]]+)\]\(https://[^)\s]+\)", r"\1", s)
     s = re.sub(r"10\^(-?\d+)", lambda m: "10" + m.group(1).translate(SUP), s)
     return s.replace("_", "")
 
