@@ -11,7 +11,7 @@
 
 ## Outbound link shape and measurement
 
-`https://concordia.davidveksler.com/<path>?<params>&utm_source=cheatsheets&utm_medium=referral&utm_campaign=concordia_crosspromo&utm_content=<section-slug>`. UTMs on outbound links only; the "no UTMs on internal links" rule in `TODO/marketing-campaign-plan.md` still holds. Measure with the `cloudflare-stats` skill on the Concordia zone (requests whose query string or referrer shows the campaign); if that zone does not expose query strings or referrer hosts in GraphQL, report referrer-host counts only. Also track organic entries on the primary query "artificial gravity calculator" in Search Console (baseline in `seo-progress.md` once the page is live).
+Link the clean canonical URL: `https://concordia.davidveksler.com/<path>` with only the parameters the scene needs, then the `#fragment`. No `utm_` parameters (changed 2026-12-15; `scripts/check_concordia_links.py` fails on them). Search Console reported none of the five tagged data-centers URLs checked as known to Google on that day, and the target page itself had never been crawled, although Google had crawled the Starlink sheet that links to it. The tags may not be the cause, but the clean URL removes the doubt and costs nothing: referring visits are counted by referrer host with `python scripts/analytics/search-kpi.py` in the Concordia repo. Also track organic entries on the primary query "artificial gravity calculator" in Search Console (baseline in `seo-progress.md` once the page is live).
 
 ## Volatile facts (re-verify on each freshness pass)
 
@@ -37,7 +37,7 @@ The page's `spinDesign`, `comfortBand`, `metroWeight` and `gravityAtHeight` are 
 
 ## Open follow-up (not part of this build, behind David's deploy gate)
 
-Done 2026-10-30: `/science/artificial-gravity/` links to `#tolerance` and `/station/generations/` to `#designs` on this page. The same run added five Concordia deep links to `space-habitats-life-support.html` and six links back from Concordia to that sheet and this one (registry: `~/Projects/seo-crosslinking/crosslinks.tsv`, phase P6). Inbound links from Concordia carry `utm_source=concordia&utm_campaign=cheatsheets_crosslink`.
+Done 2026-10-30: `/science/artificial-gravity/` links to `#tolerance` and `/station/generations/` to `#designs` on this page. The same run added five Concordia deep links to `space-habitats-life-support.html` and six links back from Concordia to that sheet and this one (registry: `~/Projects/seo-crosslinking/crosslinks.tsv`, phase P6). Inbound links from Concordia carried UTM tags until 2026-12-15 and are clean since.
 
 ## Original graphics (2026-10-24)
 
@@ -95,3 +95,7 @@ and mobile/desktop layout and accessibility in both themes.
 ## Data centers in space cluster (2026-11-14)
 
 Six sheets link to Concordia's present-day research page `/research/data-centers-in-space/` (not a design-study page, so the "design value" tag does not apply): `ai-datacenter-infrastructure.html` (`#conditions`), `ai-infrastructure-numbers.html` and `datacenter-power-chain.html` (`#ceiling`), `datacenter-cooling-thresholds.html` (`#radiator-size`), `starlink-satellite-anatomy.html` (`#state-of-play`), `orbital-rockets-comparison.html` (`#launch-threshold`). The page links back to nine deep sections of these sheets. `scripts/check_concordia_links.py` now accepts `/research/` paths. Registry: `~/Projects/seo-crosslinking/crosslinks.tsv`, phase P6.
+
+## Search links (2026-12-15)
+
+Five contextual links: the O'Neill page from this calculator's design list (was the glossary) and from the rotating-habitat row of `space-habitats-life-support.html`; the leak-time page from that sheet's cabin-pressure row; the skyhook page from `rocket-equation-calculator.html` (tethers) and `rockets-and-spaceflight.html` (Beyond). `/science/oneill-cylinder/` is new: deploy Concordia before this site, and run `python scripts/check_concordia_links.py --live` first, which fails while the page is missing.

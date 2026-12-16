@@ -3,7 +3,7 @@
 
 Concordia is under active development, so deep-link ids rot in months. This checks each outbound link against
 the Habitat repo's generated `site/data/sim-index.json` (viewpoints, chapters, overlays, glossary) and its
-`site/content/` pages, and that the outbound UTM shape is intact. See docs/concordia-crosspromo.md.
+`site/content/` pages, and that it carries no utm_ parameters. See docs/concordia-crosspromo.md.
 
     python3 scripts/check_concordia_links.py                # check every sheet that links to Concordia
     python3 scripts/check_concordia_links.py page.html      # one sheet
@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parent.parent
 HABITAT = Path(os.environ.get("HABITAT_REPO", Path.home() / "Projects" / "concordia-space-habitat"))
 HOST = "concordia.davidveksler.com"
 LINK_RE = re.compile(r'href="(https://' + re.escape(HOST) + r'[^"]*)"')
-UTM = {"utm_source": "cheatsheets", "utm_medium": "referral", "utm_campaign": "concordia_crosspromo"}
 MODES = {"story", "explore", "engineer"}
 
 
@@ -42,11 +41,8 @@ def check_url(url: str, index: dict) -> list[str]:
     errs: list[str] = []
     u = urlsplit(html.unescape(url))
     q = parse_qs(u.query)
-    for k, v in UTM.items():
-        if q.get(k) != [v]:
-            errs.append(f"{k} is not {v!r}")
-    if not q.get("utm_content"):
-        errs.append("utm_content missing")
+    if any(k.startswith("utm_") for k in q):
+        errs.append("carries utm_ parameters: link the clean URL (docs/concordia-crosspromo.md)")
     path = u.path or "/"
     if path == "/explore/":
         vps = {v["id"] for v in index["viewpoints"]}
