@@ -761,8 +761,8 @@ $ld = [
     'name' => $pageTitle,
     'description' => $pageDesc,
     'url' => $canonical,
-    'author' => ['@type' => 'Person', 'name' => 'David Veksler', 'url' => 'https://www.linkedin.com/in/davidveksler/'],
-    'publisher' => ['@type' => 'Person', 'name' => 'David Veksler', 'url' => 'https://www.linkedin.com/in/davidveksler/'],
+    'author' => ['@type' => 'Person', '@id' => 'https://davidveksler.com/#person', 'name' => 'David Veksler', 'url' => 'https://davidveksler.com/'],
+    'publisher' => ['@type' => 'Person', '@id' => 'https://davidveksler.com/#person', 'name' => 'David Veksler', 'url' => 'https://davidveksler.com/'],
 ];
 $items = [];
 $pos = 0;
@@ -1559,7 +1559,7 @@ html.js body[data-view="map"] #mapwrap{display:block}
 
 <footer class="site">
   <div class="wrap frow">
-    <span>Cheatsheets © <?php echo date('Y'); ?> David Veksler.</span>
+    <span>Cheatsheets © <?php echo date('Y'); ?> <a href="https://davidveksler.com/?ref=cheatsheets">David Veksler</a></span>
     <a href="how-its-built.html"><?php echo chrome_icon('hammer'); ?>How it's built</a>
     <a href="https://github.com/DavidVeksler/CheatSheets/commits/main/" rel="noopener"><?php echo chrome_icon('history'); ?>Change history</a>
     <a href="popularity"><?php echo chrome_icon('chart'); ?>Popularity</a>
