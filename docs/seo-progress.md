@@ -4,6 +4,54 @@ Append-only KPI log for cheatsheets.davidveksler.com, newest block on top. Each 
 
 <!-- KPI blocks are appended below this line, newest first -->
 
+## 2026-12-15: Overdue re-measurement, baseline and radio/space/martial arts edits
+
+**Source:** Search Console, `sc-domain:cheatsheets.davidveksler.com`, totals without dimensions. Covers the re-pulls due 2026-11-16 and 11-22.
+
+| 28 days | Clicks | Impressions |
+|---|---|---|
+| 2026-09-27 to 10-24 (before the retitles) | 1,222 | 104,870 |
+| 2026-11-15 to 12-12 (**baseline**) | 2,003 | 246,976 |
+
+**Reading the numbers.** Page rows containing `#` added 25,362 impressions and no clicks, nearly all from five `ai-frontier.html#title-*` links. They inflate page sums; no page change needed. Positions of 17 to 21 on 11-26, 11-27, 12-03 and 12-04 came from Brazil, Vietnam and India at positions 25 to 48 with almost no clicks, so treat those days as likely automated searching.
+
+**Mid-November jump.** Clicks for 10-30 to 11-12 vs 11-13 to 11-26: 804 -> 1,110. Space pages gave about +165 (Starlink 61 -> 169, orbital rockets 16 -> 73), coinciding with Starship Flight 15 on 2026-11-13. Radio gave about +100 and was already rising in the week of 10-26. Google's November core update ran 11-10 to 11-24; a December core update opened 11-24 and had no end date on 12-15. From the week of 11-16 to the week of 12-07: radio 115 -> 67, space 92 -> 58, ai-frontier 84 -> 63, everything else 243 -> 266. Radio seasonality is unproven (no data before January 2026).
+
+**Retitled pages.** Position on queries present in both windows, fixed weights. Ten of twelve unchanged control pages improved too, so the gains are not all from titles.
+
+| Page | Before -> after | Decision |
+|---|---|---|
+| starlink-satellite-anatomy | 8.6 -> 5.7 | keep |
+| orbital-rockets-comparison | 9.3 -> 7.8 | keep |
+| ai-frontier | 9.6 -> 8.4 | keep |
+| judo | 16.8 -> 10.9 | keep |
+| brazilian-jiu-jitsu | 19.1 -> 18.2 | keep |
+| martial-arts-cheatsheet | 12.8 -> 9.0 | keep |
+| leadership | 15.7 -> 12.0 | keep |
+| git-scm | 65.2 -> 35.0 | keep |
+| semiconductor page | 42.9 -> 38.4 | keep |
+| automotive page | 16.9 -> 14.8 | keep |
+| objectivism | 14.6 -> 19.8 | wait: small sample, head query held (5.6 -> 6.1) |
+| privacy / data-broker opt-out | 28.5 -> 31.7 | wait: the drop is all Nuwber queries |
+| ashihara | 8.3 -> 9.7 | wait: impressions look automated |
+
+No reverts while the December core update is open.
+
+**AI answers (API proxy, one run).** Claude answered 20 questions, searched on 3, retrieved the site in 3 and cited it in 2 (`ai-frontier`, `starlink-satellite-anatomy`). ChatGPT answered 1 before the API credit ran out; Perplexity was not tested. Too few searches for a rate. Repeat with `scripts/ai_visibility.py`; questions and results are in `marketing/ai-visibility/`.
+
+**Not measurable:** what visitors do next. GA4 has returned no rows since 2026-09-27 and Cloudflare Free has no referrers. DataForSEO returned HTTP 402 (no credit), so no search volumes.
+
+**Changed**
+
+- `starlink-satellite-anatomy`, `orbital-rockets-comparison`, `rockets-and-spaceflight`: V3 in orbit, V3 size and weight answers, V2 vs V3 table, Flights 15 and 16, New Glenn, Vulcan.
+- `baofeng-uv5r-ham-guide`: US frequency list, emergency-frequency answer, power and legality corrections. `gmrs-frs-murs-card`: MURS chart. Links between the radio pages; GMRS card added to the `/radio` starting points.
+- `judo`: all 68 Kodokan throws; Uchi Mata moved to Ashi Waza. `martial-arts-cheatsheet`: moves list by type.
+- `boom-supersonic`: answer table; 60 to 80 seats; cruise speed corrected to about 1,100 mph; calculator speed and the Tokyo to Seattle distance fixed.
+
+**Re-measure:** 2026-12-29 (space pages after Flight 16, due no earlier than 12-20) and 2027-01-12 (28 days, all pages above, by page x query). Last year clicks fell over the holidays and recovered in January, so do not read a late-December dip as a ranking loss.
+
+**Not done in this session:** KPI report script and weekly routine, launch/release watcher, cross-link review, outreach analysis and prospects, community posts, newsletter review, `TODO/META-seo-planning.md` update.
+
 ## 2026-10-25: Deployed title rounds 1 + 2 (not a measurement pulse)
 
 Deployed 41b6a58 at 12:33 UTC (Worker version 4f1ddd1f, parity smoke pass, live verify OK). Live-checked on
