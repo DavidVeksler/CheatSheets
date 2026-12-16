@@ -4,6 +4,10 @@ Append-only KPI log for cheatsheets.davidveksler.com, newest block on top. Each 
 
 <!-- KPI blocks are appended below this line, newest first -->
 
+## 2026-12-16: Outreach link live
+
+A university planetarium resource page now links [`rockets-and-spaceflight.html`](../rockets-and-spaceflight.html) under Space Exploration (seen 2026-12-16). Prospect details are in the private outreach repo.
+
 ## 2026-12-15: Overdue re-measurement, baseline and radio/space/martial arts edits
 
 **Source:** Search Console, `sc-domain:cheatsheets.davidveksler.com`, totals without dimensions. Covers the re-pulls due 2026-11-16 and 11-22.
