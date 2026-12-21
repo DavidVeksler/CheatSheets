@@ -116,13 +116,13 @@ The following maps the eight figures in `photorealism-blender-threejs.html`. Pat
 
 | Cheatsheet image | Concordia viewpoint or QA pose | Notes |
 | --- | --- | --- |
-| `images/photorealism/street.avif` | `residential-street` | Opening figure; also the source for `images/photorealism-blender-threejs.png` via `scripts/render_og_photorealism.py`. |
-| `images/photorealism/shipyard.avif` | `shipyard-open-section` | Shipyard open pressure section. |
-| `images/photorealism/cabin.avif` | `ascender-cabin` | Ascender cabin interior. |
-| `images/photorealism/farm.avif` | `farm-grow-deck` | Farm grow deck. |
-| `images/photorealism/express.avif` | `express-interior` | Axial express interior. |
-| `images/photorealism/leaf-light-pair.avif` | Tree close-up QA, likely C2 | Historical lighting comparison; `scripts/tree-closeup-views.mjs` defines the C1 to C4 custom poses and compares `foliageLight=legacy` with current lighting. `docs/specs/tree-closeup-realism-spec.md` documents the C2 crop. Exact source and pose of this particular pair are not verified. |
+| `images/photorealism/street.webp` | `street-first-light` | Opening figure; also the source for `images/photorealism-blender-threejs.png` via `scripts/render_og_photorealism.py`. |
+| `images/photorealism/shipyard.webp` | `shipyard-open-section` | Shipyard open pressure section. |
+| `images/photorealism/cabin.webp` | `ascender-cabin` | Ascender cabin interior. |
+| `images/photorealism/farm.webp` | `farm-grow-deck` | Farm grow deck. |
+| `images/photorealism/express.webp` | `express-interior` | Axial express interior. Use the reported pose in scripts/express-interior-views.mjs to hold car 2 at the port. |
+| `images/photorealism/leaf-light-pair.avif` | Tree close-up QA, C2 | Historical lighting comparison; `scripts/tree-closeup-views.mjs` defines the C1 to C4 custom poses and compares `foliageLight=legacy` with current lighting. `docs/specs/tree-closeup-realism-spec.md` documents the C2 crop. The panel matches the composition of `docs/img/tree-closeup/t1-c2-crop.avif` after resizing. The link carries the C2 pose based at `underframe-entrance`. |
 | `images/photorealism/lod-match.avif` | Tree LOD QA at `groundside-park` | The documented three-way columnar comparison is `docs/img/tree-closeup/columnar-lod-match.avif`; `scripts/tree-lod-match-qa.mjs` sets up the isolated tree row. The cheatsheet file is not byte-identical to that sheet, so its exact crop or encoding is unverified. |
-| `images/photorealism/terrace-pair.avif` | Public realm QA, likely `pr-cafe-terrace` | `scripts/poses/public-realm.json` defines the custom pose; `docs/specs/public-realm-spec.md` documents the before/after capture and terrace sheet. The exact source and crop of this pair are unverified. |
+| `images/photorealism/terrace-pair.webp` | Public realm QA, `pr-cafe-terrace` | `scripts/poses/public-realm.json` defines the custom pose; `docs/specs/public-realm-spec.md` documents the before/after capture and terrace sheet. Capture at 10050.36 s with publicRealm off then on. Link via residential-street with the full pose. |
 
 The last three figures illustrate historical before/after or LOD comparisons. A future refresh must retain the controls and the meaning of their captions, or update the captions to match newly captured evidence. Do not replace them with a single current viewpoint screenshot.

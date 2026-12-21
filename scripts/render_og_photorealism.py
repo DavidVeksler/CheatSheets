@@ -10,7 +10,7 @@ OUT = ROOT / "images" / "photorealism-blender-threejs.png"
 HTML = """<!doctype html><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#1c1d1e;color:#f2f3f3;
 font-family:Bahnschrift,"DIN Alternate","Arial Narrow",sans-serif;overflow:hidden}img{display:block;width:1200px;height:440px;object-fit:cover;object-position:50% 62%}
 div{padding:24px 48px}h1{font-size:58px;line-height:1.05;font-weight:600}p{font-size:27px;margin-top:10px;color:#c9cdd0}</style>
-<img src="photorealism/street.avif"><div><h1>Photorealism in Blender and Three.js</h1><p>Symptoms, tested fixes and a brief for coding agents</p></div>"""
+<img src="photorealism/street.webp"><div><h1>Photorealism in Blender and Three.js</h1><p>Symptoms, tested fixes and a brief for coding agents</p></div>"""
 
 page_file = ROOT / "images" / "_og.html"
 page_file.write_text(HTML, encoding="utf-8")
