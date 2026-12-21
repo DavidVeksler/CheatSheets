@@ -53,6 +53,7 @@ return [
     'sql-performance-tuning.html' => 'Software & DevOps',
     'ubuntu-linux-for-ai-developers.html' => 'Software & DevOps',
     'versioncontrol.html' => 'Software & DevOps',
+    'photorealism-blender-threejs.html' => 'Software & DevOps',
     'wordpress-to-static.html' => 'Software & DevOps',
 
     // Security & Privacy

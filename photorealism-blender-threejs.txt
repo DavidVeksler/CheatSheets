@@ -1,0 +1,682 @@
+Source page: https://cheatsheets.davidveksler.com/photorealism-blender-threejs.html
+Generated from that page. By David Veksler.
+
+# Photorealism in Blender and Three.js
+
+How to find what makes a real-time scene look fake, fix it, and prove the fix. The lessons come from building Concordia (https://concordia.davidveksler.com/explore/), a 21 km space habitat that runs in a browser tab.
+
+A picture looks real when its clues agree. A polished edge implies a light. A heavy object implies a support. A handrail implies the reach of a person. When clues disagree, viewers say “fake” and usually cannot say why.
+
+[Image: A wet residential street lined with pink cherry trees, its asphalt reflecting the sky, with the city curving up on both sides]
+
+A live Three.js frame from Concordia. Stand on this street (https://concordia.davidveksler.com/explore/?viewpoint=residential-street) (WebGL, best on a desktop GPU).
+
+## Start here
+
+Ask two questions of every frame. What would I expect to see here if this were real? Would that evidence be visible from this camera? The first finds what is missing. The second stops you from modeling bolts nobody can see.
+
+### Operating rules for a coding agent
+
+Fetch the whole guide as plain text: photorealism-blender-threejs.txt (https://cheatsheets.davidveksler.com/photorealism-blender-threejs.txt). Follow these in order.
+
+1. Prove you are on a real GPU. Headless Chromium renders WebGL in software by default. Read the renderer string and stop if it says SwiftShader (launch code).
+2. Freeze a baseline. Save camera, viewport, internal resolution, time, seed, quality tier and exposure state. Capture before you change anything.
+3. Name the defect in observable terms. “The roof looks cheap” is useless. “The sunlit roof has a sharp edge, no thickness at the opening and one highlight across every panel” gives three leads.
+4. Run one discriminating test from the symptom table against at least two possible causes. Toggle one thing at a time.
+5. Fix in this order: broken rendering, light and shadow, air and exposure, large shapes, materials, then small geometry. Adding assets under bad light wastes the assets.
+6. Make one representative meter convincing at the real camera distance. Then repeat it.
+7. Put the change behind a flag so before and after can be captured from one build, one pose and one clock.
+8. Look at the images yourself, at full size and at 320 px wide, still and moving. A passing metric does not replace looking.
+9. Measure cost as GPU time, draws, triangles, linked programs and bytes, against the noise floor of two identical runs.
+10. Report plainly. Separate measured, observed and assumed. “Not run” is a valid result. The person who asked decides whether it looks right.
+
+Stop when the next improvement shows only in an enlarged crop no viewer will see.
+
+### Five-minute review
+
+1. Hide the interface, save the exact state, then capture again with the interface on. An obstructed view is a camera or layout defect.
+2. Shrink to 320 px wide. Find the subject, its support and the route through the scene. If they vanish, work on large shapes and contrast.
+3. Look in grayscale. If every part has the same value, color is carrying the composition.
+4. Inspect one crop at native resolution: a joint, a repeated object, a contact and a bright highlight.
+5. Move sideways and turn. Watch reflections, contact, shimmer, pop-in and parallax. A good still can fall apart within a meter.
+
+### How claims are marked
+
+Measured has a recorded number from the Concordia project, on the hardware stated. Observed was diagnosed by eye or by switching one cause off. Rule is a design judgment or starting point. Many of Concordia’s visual passes still await a final art-direction verdict, so treat “observed” as a strong lead and check it in your own scene. The numbers describe that project and are not universal limits.
+
+## Symptom table
+
+Check the console first. One failed shader on a repeated structural material can erase the connections across a whole scene. Confirm that the error belongs to the draw calls you are looking at.
+
+| What you see | Cheapest test | Likely cause | Fix | Basis |
+| --- | --- | --- | --- | --- |
+| Flat, pastel, model-like scene | Turn off everything except the sun, then compare sun and ambient irradiance on flat ground | Ambient light outweighs the sun. Concordia had a hemisphere light of 2.0 plus a sky probe against a sun of 1.65 | Lower ambient until direct light dominates in daylight. Concordia’s target was direct at 1.4 times diffuse | Measured |
+| Buildings or props float | Force the near LOD, show opaque unlit surfaces, then read shadow-map GPU time | No shadow at this distance, or missing braces, wrong transforms, culling. Concordia’s sun cast nothing once the camera rose 15 m | Give the far range its own shadow source, such as a height-field shadow map. Its version cost 0.5 to 0.8 ms on an RTX 3060 | Measured |
+| Small objects hover on the floor | Turn AO off and look from floor height | Placement gap, shadow bias, or shadows disabled at this quality tier | Fix placement first. On tiers without shadows add soft contact pads and darken the wall foot over its lowest 0.6 m | Measured |
+| Metal is black | Put one broad bright card in the reflection environment | Nothing to reflect, wrong normals, or a painted object marked as metal | Supply an environment. Mark paint as metalness 0. See the r188 change | Observed |
+| One object is tinted or black beside a matching neighbor | Compare `envMap` on both materials | One kit never joined the shared environment probe. This caused olive tower crowns, black grass blades and black car paint | Give every material the same probe, then delete color “lifts” that hid the fault | Observed |
+| Everything has a green or brown cast | Measure average a* and b* on neutral paving | The probe sees mostly lawn, or a warm key, warm haze and warm grade stack up | White balance in linear light before tone mapping and pull the diffuse probe toward neutral. Asphalt a* moved from about −4 to +0.5 | Measured |
+| Room is dark despite bright lamps | Hide the lamp faces and inspect nearby walls | Emissive surfaces do not light their neighbors in a raster renderer | Bake the pool of light, or solve it per vertex. Add a real light only from a fixed pool | Rule |
+| Glass is milky, or looks like tinted plastic | Hide the glass, then restore one pane | Alpha-blended diffuse tint lit like paint. Double-sided panes can stack four tinted layers | Use reflection plus absorption with a premultiplied blend (shader) | Observed |
+| A white blot on interior glass or floor | Swap the probe for a flat color | An indoor surface is reflecting an outdoor probe | Box-project a room probe, or trace the reflection against the room’s own box | Observed |
+| Whole frame flashes black or white | Turn bloom off | One NaN or infinite texel spreads through the bloom mips | Reject non-finite texels by testing their bits (snippet). Then find the source, often a normalize of a zero vector | Measured |
+| Thin rails and trusses shimmer | Freeze animation and pan slowly at a fixed resolution | Members are thinner than a pixel | Draw at 1.1 to 1.5 px wide and scale coverage by true width over drawn width. RMS error against an 8K reference fell from 0.175 to 0.051, part of it from a lighting change | Measured |
+| A distant truss becomes a solid white bar | Compare near and far LOD brightness | The far LOD is a solid box standing in for open lattice | Scale its light by the real covered share of the outline. Concordia’s near model covered 21% | Measured |
+| Trees pop at an LOD change | Pin each LOD and measure crown coverage and mean brightness | Leaf area differs. The near level covered 14 to 22% less than the next one | Match coverage within 5% by scaling cards per species, then crossfade | Measured |
+| Leaves overhead are flat blue-gray | Set environment specular to zero on foliage | Sky reflection on every leaf, no transmitted light, and occlusion applied twice | Add transmission from sun and sky, scale foliage environment specular to about 0.35, apply occlusion once | Measured |
+| Texture looks smeared in the browser and fine in Blender | Read the range of `TEXCOORD_0` in the GLB | Blender exports only UV maps used by a texture node, so the AO atlas became UV 0 | Connect the tiling UV to a texture node during export (bake traps) | Measured |
+| Baked AO has no visible effect | Open the atlas image | Pack margin wider than the islands. One atlas was 93% black | Use a 2 px pack margin for dense kits and check the atlas in the build | Measured |
+| Trims go black a few meters away | Force a lower mip | Unbaked black texels bleed into thin islands | Fill empty texels from baked neighbors before making mipmaps | Observed |
+| Dents look raised | Flip the green channel | Wrong normal-map convention or tangent basis | glTF expects +Y (OpenGL) normals. Rebake or invert green | Rule |
+| A checker pattern across repeated panels | Average the normal map | The tile has a mean tilt that mirrors at each repeat | Subtract the mean from the normal map | Observed |
+| Flat panel has a bulging reflection | View with a normal material | Smoothed normals across a planar face | Weighted normals and sharp edges, or hold the face with a bevel | Rule |
+| Far land is crisp and toy-like | Measure contrast at 50 m and at 2 km | No aerial perspective, one hue family, facade noise at distance | Add scattering, separate hues by role, let far detail settle to a few flat tones | Measured |
+| Space or night is never black | Render an unlit black material | A fog or haze term still runs at zero density | Gate the haze term explicitly. Concordia’s black read 0.08 luma at 25 km | Measured |
+| Coplanar faces flicker after compression | Load the uncompressed GLB | Each mesh was quantized to its own grid | Keep float positions on that kit, or snap them to 1/1024 m first | Measured |
+| Freeze on first entering an area | Read `renderer.info.programs.length` before and after | Light count, shadow state, fog or `envMap` changed, so every lit program relinks | Keep those states constant and compile ahead (stalls) | Measured |
+| Looks good only in Blender | Open the GLB in a neutral viewer | Both viewers wrong: export loss. Only production wrong: material replacement, light or post | Fix the stage that first differs | Rule |
+| Scene looks miniature | Remove depth of field and add a person of known size | Camera height, seam scale or texture scale | Eye height near 1.6 m, textures sized in meters | Rule |
+
+## Compose for three distances
+
+Choose three shots before opening the modeling tools.
+
+| Shot | The viewer should see | Spend effort on |
+| --- | --- | --- |
+| Wide | The organizing shape, such as two crane rails converging on a bay | Silhouette, value groups, air, one large calm area with small life in it |
+| Approach | Where to enter, what moves, how parts relate | Doors, bearings, material changes, bay rhythm |
+| Close | How a person uses or maintains it | Handles, edges, latches, seals, feet, labels |
+
+Concordia learned the wide shot the hard way. A competing habitat with flat-shaded boxes looked better from the air. Measured on aerial frames, 48 to 76% of Concordia’s pixels were one tan and brown hue family; the competitor had 1 to 4%. The gap was air, hue separation, and dark structure owning the frame. Measured
+
+Pixels ≈ render height × feature size ÷ (2 × distance × tan(vertical FOV ÷ 2)). At 1080 px and 60°, a 10 mm feature spans 4.7 px at 2 m, 0.94 px at 10 m and 0.09 px at 100 m. Use the internal render height, which adaptive scaling may have lowered.
+
+### Camera rules
+
+- Use a height and place a real observer could occupy. Start standing views near 1.6 m. Put vehicle cameras at the seated eye point before designing the dashboard.
+- Position sets perspective. FOV only changes framing. When matching a photograph, solve the viewpoint and vanishing lines before stretching the model. `PerspectiveCamera.fov` is vertical; Blender’s default sensor fit is usually horizontal on landscape frames.
+- Compose hero views on a plan axis or three-quarter to a facade. Put a foreground object in the lower third. Keep columns from growing out of the landmark.
+- Design windows from the sightline. Head height = eye height + distance to glass × tan(angle to the top of the view).
+
+Stop condition: if a neutral clay render at thumbnail size reads as disconnected parts, keep working on form and light.
+
+## Show how things are built
+
+A convincing assembly answers three questions. What carries the load? What keeps it aligned? How would someone replace it?
+
+- Start at one joint. A pipe entering a wall needs a flange, a flexible boot or a welded transition. Choose one and repeat it wherever the condition recurs.
+- For anything that moves, identify the fixed part, moving part, gap, pivot and limits. Attach hoses and covers to the correct side. Sweep the full range.
+- Trace the load from equipment to bracket to beam to foundation. If every brace has equal contrast, quiet the secondary ones before adding members.
+- Within 30 m each object needs an edge, a contact, a human-scale cue and a correct material read. Rule
+- Build one meter of railing, including its end, attachment and return. Judge it at eye level, then distribute it.
+
+### Edges
+
+| Part | Starting radius | Note |
+| --- | --- | --- |
+| Machined metal, small prop | 0.5 to 1 mm | Compare under grazing light with a reference photo |
+| Molded cover | 2 to 4 mm | Add a parting line |
+| Raised hull panel | 12 mm chamfer | Used on Concordia’s cutter so panel rims catch light |
+| Thin strip in the middle distance | None | A 3 mm bevel on a door casing aliased into a dotted line; an overlap fixed it Observed |
+
+In `bmesh.ops.bevel`, Concordia’s cutter kit bevels edges sharper than 35° with `offset_type='OFFSET'`, `profile=0.5` and `clamp_overlap=True`, then adds a Weighted Normal modifier with `keep_sharp=True`. Use geometry where an edge changes the silhouette, opens a gap or carries a moving highlight. Bake the rest.
+
+## Surface the exposed layer
+
+The outermost layer controls the look. A painted steel cabinet shows paint, so its metalness is 0.
+
+| Visible surface | Metalness | Roughness to try | Evidence to preserve |
+| --- | --- | --- | --- |
+| Satin powder coat | 0 | 0.35 to 0.60 | Broad highlight, slight texture |
+| Brushed aluminum | 1 | 0.25 to 0.50 | Grain direction, reflected surroundings |
+| Molded plastic | 0 | 0.30 to 0.60 | Parting lines, edge radius, local polish |
+| Rubber grip | 0 | 0.55 to 0.85 | Compressed texture, hand contact |
+| Honed stone | 0 | 0.35 to 0.65 | Aggregate scale, joints, edge finish |
+| Woven upholstery | 0 | 0.65 to 0.95 | Soft silhouette, seams, grazing response |
+
+These are starting ranges Rule. Calibrate under your own lights. Keep metalness at 0 or 1 except where texture filtering blends a real mixture.
+
+### Three scales of variation
+
+- Across the object: batch, exposure and replacement history. Keep it subtle.
+- Across a panel: seams, fasteners, sanding direction, grain.
+- Across a handprint: roughness changes that appear as the light moves, only where the closest camera can see them.
+
+Wear needs a cause. Contact polishes a latch. Debris collects in recesses. Dark edges everywhere turn a new product into an abandoned prop.
+
+### Texture technique
+
+- Size textures in meters. A 2 m wall across 1,000 px needs about 500 texels per meter.
+- Break tiling with a second copy of the layer, rotated and at an incommensurate scale.
+- Store albedo as detail around the tile mean and multiply by an authored color. One texture then serves many palettes.
+- Fade detail with distance. Concordia fades it between 0.05 and 0.45 tiles per pixel so far surfaces settle to a stable color.
+- Use area averages on distant LODs. A thin aluminum strip baked at its full material value drew white graph-paper lines at 5 km. Observed
+- Combine a tiling surface, a trim sheet for repeated edges and a few unique marks. Give readable labels their own atlas space.
+
+## Light, exposure and air
+
+Start with one explanation for the brightest area: its source, what it lights, what blocks it and what bounces light back.
+
+1. Direct light only. Check direction, penumbra and the shape of the shadow.
+2. Environment and bounce. Bring back shadow-side form and reflections. A bright vertical softbox and a dark card show curvature better than several small lights.
+3. Practical fixtures. Add lamp faces and the light they cast, as two separate things.
+4. Display. Tune exposure and roll-off, then add bloom. Turn bloom off and confirm the fixtures still read.
+
+| Topic | What worked | Trap | Basis |
+| --- | --- | --- | --- |
+| Shadow range | Fade each shadow map over its outer 40%. Fit the shadow camera to occluders that matter | A hard frustum edge draws a straight line across the lawn | Observed |
+| Exposure | Compute it from scene state: how much of the view is sunlit. Ease toward the target, 1.8 per second in Concordia | Metering the rendered frame feeds its own output back and pumps | Measured |
+| Ambient occlusion | Half resolution cut the GPU cost from 3.3 to 1.3 ms with no added visible difference | AO cannot show light direction. Two dark outlines under a chair means baked and screen-space AO are stacking | Measured |
+| Bloom | High threshold (3.2 linear outdoors), low strength, a ceiling on source brightness indoors | Bloom used to signal “bright” hides missing light spill | Observed |
+| Night | Keep the view outside as the darkest large shape. Wash the lower wall, catch a seat edge, light the threshold | Raising global exposure flattens the mood | Rule |
+| Air | Lose surface contrast with distance and add sky-colored scattering, stronger toward the sun | Depth haze in one color turned 73% of an upward view neutral gray | Measured |
+| Vacuum | Overlap, reflected light, falling detail | Haze in space reads as smoke | Rule |
+| Lens effects | Vignette at most 8%, grain at most 1.5 of 255 | The first cinematic pass looked like a lens-flare preset | Observed |
+
+## Glass, windows and water
+
+Viewers recognize glass where it meets something else. Build the sill, reveal, frame, gasket and visible edge thickness first.
+
+| Use | First approach | Watch for |
+| --- | --- | --- |
+| Distant office windows | Opaque reflective surface, varied room brightness | Identical reflections, evenly lit rooms |
+| Street-level windows | Interior mapping: a room image projected as a box behind the glass | Rooms that are black by day. Add daylight that falls off with depth |
+| Clear partition or cabin window | One premultiplied Fresnel layer with a frame | Sorting, double-sided panes, wrong probe |
+| Close bottle or lens | `MeshPhysicalMaterial` transmission with real thickness | An extra scene pass. Lower `transmissionResolutionScale` |
+
+Clean glass has no diffuse color. It adds a reflection and removes a little of what is behind it. This shader does both. With F0 at 0.04 per face it reflects about 8% straight on and rises toward 100% at grazing angles.
+
+Clear architectural glass (tested on r188)
+
+```
+const glass = new THREE.ShaderMaterial({
+  // envMap: a cube render target from a CubeCamera placed in THIS room
+  uniforms: { envMap: { value: cubeRenderTarget.texture }, k: { value: 0.025 } },
+  transparent: true, depthWrite: false, side: THREE.FrontSide,
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  vertexShader: `varying vec3 vN, vW; void main() {
+    vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+    vN = normalize(mat3(modelMatrix) * normal);   // no nonuniform scale
+    gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform samplerCube envMap; uniform float k;
+  varying vec3 vN, vW; void main() {
+    vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+    float c = clamp(dot(N, V), 0.02, 1.0);
+    float F = 0.04 + 0.96 * pow(1.0 - c, 5.0);   // Schlick, one face
+    float R = 2.0 * F / (1.0 + F);               // both faces of the pane
+    float A = 1.0 - exp(-k / c);                 // absorbed along the path
+    vec3 env = textureCube(envMap, reflect(-V, N)).rgb;
+    gl_FragColor = vec4(R * env, R + (1.0 - R) * A); }`,
+});
+```
+
+Output is linear HDR, so render it through a composer that ends in `OutputPass`. Concordia uses k = 0.025 for 12 mm low-iron panes and 0.07 for a laminated floor. Give a pane that is seen from both sides two front-facing windings.
+
+Inspect glass straight on, at a grazing angle and through a second pane. Compare with the glazing hidden. If the view loses contrast, isolate tint, environment intensity, overlapping faces and reflection strength one at a time.
+
+Water follows the same rule. Use one optics function for every water body: refractive index 1.333, about 2% reflection at normal incidence, absorption as `exp(−a × path)` with depth from the real bed. Caustics should move light, so the average stays constant.
+
+## Plants, people and use
+
+[Image: Two views up into the same tree. On the left the shaded leaves are blue-gray. On the right they glow yellow-green.]
+
+Same tree, pose and light. Left: sky reflection on every leaf and no transmitted skylight. Right: transmission from sun and sky, with environment specular scaled to 0.35. No geometry changed. Concordia, 2026-12-06.
+
+### Vegetation
+
+- Fix structure before card count. Floating filler cards and leaves standing edge-on to a viewer below read as fake. Attach every card to a shoot and lean blades toward the sky.
+- Use alpha-to-coverage with MSAA and sharpen alpha to one pixel: `a = clamp((a − cutoff) / max(fwidth(a), 1e-4) + 0.5, 0, 1)`.
+- Plant in stands around open lawn. Even scatter reads as a model. Keep the canopy about 15% darker and cooler than the grass.
+- Shade grass from root to tip and give it the same environment and albedo as the lawn under it. Otherwise blades look like black spikes.
+- Check that the ground exists. Concordia’s “black shadow under trees” was partly missing ground geometry. Observed
+
+[Image: Three panels of the same row of columnar trees: thin old near level, fuller new near level, and dense next level]
+
+An LOD match test in isolation. Left: the near level as first shipped, too thin. Middle: rescaled cards. Right: the next level it must hand over to. Pin each level and compare coverage, brightness and character.
+
+### People
+
+- Judge figures in the browser, in side and back light. A Blender render hides shader problems.
+- Break symmetry. Concordia applies three or four asymmetry targets at 0.15 to 0.25 to each face, and rests eyelids 0.16 to 0.30 closed. Fully open lids read as fright. Observed
+- Do not decimate a face to fix a budget. Raising a decimated head from 9,000 to 20,000 triangles still left pits. A tangent-space normal bake from a 600,000-face source fixed it. Measured
+- Check eye line, palms, soles, hips and the support under the weight. A hand closed on a rail is a strong scale cue.
+
+### Evidence of use
+
+[Image: The same sidewalk before and after. Before, one parasol table and a bicycle rack stand near a shop. After, a row of occupied tables lines the frontage with a clear walking lane.]
+
+Before and after a placement pass. Each object now declares its zone, and at least 1.8 m of walking lane stays clear. Seating fills and empties with the hour.
+
+- Place by purpose. Draw the routes between entrances first. Generate candidates from meaningful anchors, reject blocked positions, score the rest, then choose with a seed. A deterministic bad placement stays bad on every reload.
+- Give repetition a reason. Buildings on a block share setback, material and era. Occupants vary what occupants control.
+- Animate one complete action. A cart approaches, slows, aligns, transfers its load and leaves. One convincing transfer explains a facility better than twenty looping machines.
+- Derive motion from a clock, such as angle = rate × time. Nothing drifts, and any frame can be captured again.
+
+## Blender to GLB
+
+Blender owns shapes, UVs, pivots, baking and reference renders. Three.js owns behavior, runtime light, visibility, streaming and output. Keep one authoritative source for dimensions and attachment points.
+
+Before exporting a city, send one calibration file through the whole path: a one-meter cube, a neutral patch, a reflective sphere, a roughness ramp, a hinged part and a readable label. It catches scale, handedness, color, texture and pivot faults at once.
+
+1. Work in meters. Resolve negative and nonuniform scales on purpose, before rigging or baking.
+2. Put origins on mechanical pivots. Name parts by function. Store the axis and limits in custom properties.
+3. Check face orientation, shading splits, UV scale and mirrored islands.
+4. Bake what the runtime cannot reproduce. Keep light and shadow out of base color.
+5. Export early and inspect the exported file. The Blender node graph is a source, not a promise of runtime appearance.
+
+Bake AO and export it (tested on Blender 4.5.10 LTS)
+
+```
+# blender -b kit.blend --python bake_ao.py -- out.glb
+# Expects a mesh whose active material uses nodes.
+import bpy, sys
+out = sys.argv[sys.argv.index("--") + 1]
+obj = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+bpy.context.view_layer.objects.active = obj
+obj.select_set(True)
+mesh, size = obj.data, 2048
+
+# 1. AO gets its own UV layer. Keep the bake margin under half the pack margin.
+mesh.uv_layers.active = mesh.uv_layers.new(name="AO")
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=8 / size)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+# 2. Bake into a Non-Color image. The active image node is the bake target.
+img = bpy.data.images.new("ao", size, size)
+img.colorspace_settings.name = "Non-Color"
+nt = obj.active_material.node_tree
+tex = nt.nodes.new("ShaderNodeTexImage")
+tex.image = img
+nt.nodes.active = tex
+bpy.context.scene.render.engine = "CYCLES"
+bpy.context.scene.cycles.samples = 96
+bpy.ops.object.bake(type="AO", margin=3, margin_type="EXTEND")
+
+# 3. The exporter reads occlusion from a node group with exactly this name.
+grp = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+grp.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+node = nt.nodes.new("ShaderNodeGroup")
+node.node_tree = grp
+uv = nt.nodes.new("ShaderNodeUVMap")
+uv.uv_map = "AO"
+nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+nt.links.new(tex.outputs["Color"], node.inputs["Occlusion"])
+
+# 4. Report the empty share. Learn what is normal for your kit, then fail above it.
+px = img.pixels[:]
+sample = px[0::4 * 97]
+print(f"AO atlas black share: {sum(v < 0.02 for v in sample) / len(sample):.0%}")
+
+mesh.uv_layers.active_index = 0
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB",
+    export_apply=True, export_extras=True, export_yup=True)
+```
+
+### Bake and export traps
+
+| Trap | Result | Prevention | Basis |
+| --- | --- | --- | --- |
+| UV map without a texture node | It is dropped. The AO atlas becomes `TEXCOORD_0` and a 1.7 m tile stretched about 8 times across a floor | During export, multiply a 4 px white texture on the tiling UV into base color. Then optimize with `--prune-solid-textures false --prune-attributes false` | Measured |
+| Pack margin 12 px on 45,000 faces | 93% black atlas, no occlusion at all | 2 px on dense kits. Open the image | Measured |
+| Coincident or buried faces | Black patches | Offset or delete them, or leave an open joint | Observed |
+| Hard edges and Selected to Active | Broken rays at splits | Bake with a cage of matching topology. Keep triangulation fixed from bake through export | Rule |
+| Quantized node transforms | Pivots read from node position are wrong | Read pivots from `extras` | Measured |
+| Averaging RGB only when halving an alpha map | Leaf cutouts turn opaque | Give alpha its own mip rule and check it after conversion | Observed |
+| Decimating generated 3D models | Face detail collapses, shells tangle | Export dense (about 570,000 faces, 8K texture), then bake down | Measured |
+
+### Compress
+
+```
+gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 2048 \
+  --flatten false --join false --instance false --palette false --simplify false
+```
+
+The `false` flags keep named parts and pivots addressable. Check flags against your CLI version; Concordia uses gltf-transform 4.5.
+
+| Map | Color space | KTX2 encoding | Note |
+| --- | --- | --- | --- |
+| Base color, emissive | sRGB | ETC1S | Move to UASTC where grain matters, such as wood |
+| Normal | Linear data | UASTC | Try half resolution first. One set went from 4.11 to 1.04 MB |
+| ORM: red AO, green roughness, blue metalness | Linear data | UASTC | Unrelated channels compress badly together in ETC1S |
+| AO alone | Linear data | ETC1S at high quality | Check the worst-case error |
+
+Set byte ceilings per file in a pre-push check. Concordia uses the shipped size plus about 4%.
+
+## Three.js setup and versions
+
+WebGL baseline (tested on r188, RTX 3060, Chromium)
+
+```
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const w = innerWidth, h = innerHeight;
+const renderer = new THREE.WebGLRenderer({
+  powerPreference: 'high-performance',
+  reversedDepthBuffer: true,        // needs EXT_clip_control
+});
+if (!renderer.capabilities.reversedDepthBuffer) console.warn('standard depth: raise camera.near');
+renderer.setSize(w, h);
+document.body.append(renderer.domElement);
+renderer.toneMapping = THREE.AgXToneMapping;   // match Blender's view transform
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;  // soft since r182
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, w / h, 0.05, 5000);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.4;              // leave room for the sun
+
+const sun = new THREE.DirectionalLight('#fff3e0', 3);
+sun.position.set(3, 5, 2);
+sun.castShadow = true;
+scene.add(sun);
+
+// Linear HDR all the way to OutputPass, which applies tone mapping and sRGB once.
+const target = new THREE.WebGLRenderTarget(w, h, {
+  type: THREE.HalfFloatType, samples: 4,
+  depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType),
+});
+const composer = new EffectComposer(renderer, target);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.15, 0.4, 1.0));
+composer.addPass(new OutputPass());
+```
+
+Three.js applies tone mapping and output color conversion only when drawing to the screen. A composer without `OutputPass` looks dark; converting twice looks washed out.
+
+### Version changes that alter the look
+
+As of December 2026 the npm release is 0.188. Concordia is pinned to 0.180. Pin your version, and recapture baselines on every upgrade.
+
+| Release | Change | What to do |
+| --- | --- | --- |
+| r181 | PBR energy conservation and PMREM reflections changed. Surfaces with roughness above 0.5 get a bit brighter | Recheck exposure and rough materials |
+| r182 | `PCFSoftShadowMap` deprecated in WebGL; `PCFShadowMap` is soft | Switch type, recheck bias and penumbra |
+| r183 | `RoomEnvironment` and `Sky` look different; `PostProcessing` renamed `RenderPipeline` | Retune environment intensity |
+| r187 | PMREMs use cube render targets | Fix custom shaders that sampled the old layout |
+| r188 | `GTAOPass`, `SAOPass`, `SSAOPass`, `SSRPass` and `TAARenderPass` removed | For screen-space AO use `GTAONode` with `WebGPURenderer`, stay on r187, or bake |
+| r188 | Ambient and hemisphere lights now add specular. Metal without an environment map is no longer black | Lower fill lights that sit on top of an environment map |
+| r188 | Multi-bounce AO weakens occlusion on bright and metallic surfaces | Strengthen screen-space AO or rebake. Keep `aoMapIntensity` at or below 1 |
+| r188 | `LightProbe` no longer lights anything | Use `scene.environment` or `LightProbeGridWebGL` |
+
+Choosing a renderer. Use `WebGPURenderer` with TSL for a new project that needs maintained AO, SSR or temporal antialiasing; screen-space effects are now developed there. Use `WebGLRenderer` when you depend on GLSL `onBeforeCompile` patches or need WebGL-only devices, and plan to bake AO. Concordia chose WebGL.
+
+### Pipeline checks
+
+- Color: `GLTFLoader` assigns color spaces. Textures you load by hand need `texture.colorSpace = THREE.SRGBColorSpace` for base color and emissive, and the default for data maps.
+- UV sets: `aoMap.channel` must match the exported `TEXCOORD`.
+- AO affects indirect light only. It disappears under a strong direct light. That is correct; contact there needs a shadow.
+- Depth: reversed depth keeps early fragment rejection. Logarithmic depth writes `gl_FragDepth` and loses it. Custom shaders and screen-space passes must follow the choice.
+- Blender match: AgX in both, or Khronos Neutral in both. Compare relationships between surfaces; two renderers will differ on bounce.
+
+### Keep bad texels out of bloom
+
+Direct3D’s shader compiler removed `isnan()` in Concordia, so test the exponent bits. Put this at the start of the bloom high pass.
+
+```
+bool bad = any(equal(floatBitsToUint(texel.rgb) & 0x7f800000u, uvec3(0x7f800000u)));
+if (bad || any(greaterThan(abs(texel.rgb), vec3(60000.0)))) texel = vec4(0.0, 0.0, 0.0, 1.0);
+```
+
+## Performance
+
+Frame cost decides how much realism survives to the viewer’s device. Track five costs separately. Improving one can worsen another. The long version, with more of Concordia’s measurements, is on its About page (https://concordia.davidveksler.com/about/#performance).
+
+| Cost | Measure | Lever |
+| --- | --- | --- |
+| Delivery | Compressed bytes on a cold start | Shared assets, staged loading, stripping unread attributes |
+| Memory | Decoded textures, buffers, render targets | KTX2, smaller maps, disposal |
+| CPU | Scene update and draw submission | Instancing, batching, skipping hidden subtrees |
+| GPU | Timer queries at fixed resolution | Whole passes, overdraw, shadows, shader cost |
+| Shader linking | Program count, worst frame on a first visit | Stable light, fog and shadow state; uniforms in place of constants |
+
+At 60 fps the budget is 16.7 ms. A 25.4 ms frame needs 8.7 ms of savings, so removing a 0.4 ms hero object cannot close the gap.
+
+### What paid off in Concordia
+
+| Change | Before | After | Conditions |
+| --- | --- | --- | --- |
+| Cull by location, since frustum culling cannot know that a wall hides everything behind it | 29.7 ms | 13.6 ms | Street canyon, RTX 3060, Ultra, 1280×800 |
+| Update the scene graph once per frame and skip hidden subtrees | 6.5 to 8.3 ms | 0.4 to 2 ms | CPU time per frame |
+| Skip empty batches and hidden nodes in the AO pass | 15.10 ms | 12.01 ms | Mean across all map views |
+| One batch per finish, two LODs, portal culling | 1,348 draws, 33 ms CPU | 446 draws, 13 ms CPU | Train cabin at the port, RTX 3060, Ultra, 2556×1914 |
+| Halve AO resolution | 3.3 ms | 1.3 ms | GPU timer, Ultra street |
+| Fix an LOD cache key that started equal to “empty”, so near and far both drew | 7.20 M triangles | 5.99 M | One view |
+
+### Shader stalls
+
+The first draw of a new material and light combination links a GPU program. That can freeze the page for seconds. Measured
+
+- Never let a loaded asset add a real light. Light count is part of the program key. One late lamp relinked every lit program and froze a frame for 7,833 ms. With a fixed pool of lights the worst frame was 17 ms.
+- Keep fog present at zero density, and turn a shadow off with `light.shadow.intensity = 0` plus `shadow.autoUpdate = false`. Toggling `scene.fog` or `castShadow` changes the key. This and matching render targets cut first-frame programs from 1,178 to between 138 and 172.
+- Assign `envMap` when you build the material, never on first visit.
+- Make per-finish numbers uniforms. As source constants, each finish is a new program.
+- Call `compileAsync` before the area is visible, with the same lights, fog and render target as the real frame. It sees only objects that exist and are visible at that moment.
+- Decode large images in a worker and upload in slices. A 4,096 px AVIF decoded in its first draw stalled a ride for 1.6 s.
+- Test with a cold shader cache. A warm browser profile hides every one of these.
+
+### What did not pay
+
+- Shorter LOD ranges: 8.2% fewer triangles, frame time inside the noise, visible changes in 30 of 51 views.
+- Splitting instances into spatial tiles: draws rose from about 422 to 658.
+- Redrawing shadows every other frame: geometry slid out of its shadow.
+- Holding the frame while a jump compiles: the total was no shorter and the first jump got worse.
+- Cutting 56% of the pixels: saved only 12 to 16% of GPU time, because geometry and shadows were the limit. Find your limit before choosing a lever.
+
+Instancing saves draw submission. It does not remove triangles. A 600-triangle chair drawn 2,000 times is still 1.2 million triangles per pass. A 4096² RGBA8 texture takes 64 MiB, or about 85 MiB with mipmaps, however small its JPEG was.
+
+Protect the silhouette at distance. A crane can lose bolts, cables and internal diagonals. Keep the boom, the main chord and the counterweight. When Auto quality steps down, remove detail before resolution.
+
+## Visual QA that catches lies
+
+Refuse software rendering (tested with Playwright on Windows)
+
+```
+import { chromium } from 'playwright';
+const angle = { win32: 'd3d11', darwin: 'metal' }[process.platform] ?? 'gl';
+const browser = await chromium.launch({
+  args: [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const gpu = await page.evaluate(() => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+  return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'none';
+});
+if (/swiftshader|basic render|llvmpipe|none/i.test(gpu)) throw new Error(`No GPU: ${gpu}`);
+```
+
+Plain `chromium.launch()` took 1,642 ms per Concordia street frame in software, against 26 to 36 ms on a GPU. Measured Never compare a software capture with a GPU capture.
+
+### Capture protocol
+
+1. Save poses as data: position, heading, FOV, time and settle delay. Rerun them by name.
+2. Use one build with a feature flag. Capture off, on, off. The difference between the two “off” frames is your noise floor.
+3. Pin render scale to 100%, stop adaptive quality and freeze the clock. Wait for assets, programs, probes and exposure to settle. Without a 3 second dwell, two captures of one build differed by up to 53 levels of mean luminance. Measured
+4. Judge first on the default tier a typical laptop gets. An interior-window atlas shipped only on High while the default was Medium, so most users never saw it.
+5. Walk in from a cold load through the real entrance. A deep link that lands inside skips what a visitor gets stuck on.
+6. Capture motion too: a slow pan, a sideways step and an LOD crossing.
+
+### Timing protocol
+
+1. Production build, fixed path, fixed internal resolution, same device, no other GPU load.
+2. Use GPU timer queries. Timing `renderer.render()` on the CPU measures submission only.
+3. Interleave A, B, A, B in one page. Report median and p95 with draws and triangles.
+4. Compare against run-to-run spread. In Concordia a street varied by about 10%, and differences under 0.3 ms by GPU timer were noise.
+
+### How “done” was false
+
+| Claim | Reality | Guard |
+| --- | --- | --- |
+| “The numbers prove it” | An audit of 15 visual tasks found an automated or numeric check for all 15, and a recorded side-by-side against an outside reference for none | Require a reference image and a person’s verdict |
+| “The metric passes” | The baseline already met one target, so the test could not fail | Show the test failing on the old version first |
+| “It is readable at this size” | The agent passed drones at 10 to 20 px. The owner could barely see them | Judge at normal size in the real view |
+| “The feature is in” | A curb course had never drawn, because it lost the depth test | Toggle the flag and count changed pixels |
+| “Tests pass” | A 2,000 ms stall limit passed a 1.9 s freeze | Set limits from what a viewer would notice |
+| “I reviewed it” | The judge was nearly always the agent that built it | Use a fresh reviewer, shuffled pairs and a hidden key |
+
+AI-repainted target images are useful for listing kinds of missing things. They also invent roofs, storeys and verges. Turn what you accept into rules, and never match one pixel for pixel.
+
+## Common mistakes
+
+- Adding detail to fix a lighting problem. Light, shadow and air come first.
+- Raising exposure to fix a dark corner. Light the corner.
+- Tinting glass by lowering opacity. Use reflection and absorption.
+- Marking painted steel as metal. The paint is what the viewer sees.
+- Correcting color per object. Find the missing probe.
+- Random wear. Every mark needs a cause.
+- Judging in Blender. Judge in the renderer that ships.
+- Upgrading Three.js mid-task. The baseline moves under you.
+- Treating Cycles as ground truth for a GLB. Custom shaders, KTX2 maps and baked fields may not survive the trip back.
+- One giant instanced batch. It defeats culling. Group by room, block or bay, and measure draws.
+- Extending the pattern before one sample is good. You multiply the defect.
+- Using a personal machine as the target. Name the device, tier and resolution.
+
+## Case study: Concordia
+
+Concordia (https://concordia.davidveksler.com/explore/) is a speculative space habitat built as a browser simulation. As of December 2026 its About page (https://concordia.davidveksler.com/about/#numbers) lists a 21 km station, about 46,000 buildings, 490,000 trees and 156 models generated by 287 Blender scripts. The station is fiction. The rendering problems were real. Open a view and test it against the checklist.
+
+[Image: A ship hull under construction inside yellow gantry rings, against black space]
+
+Structure and vacuum. Gantries explain what holds the hull. No haze. Open the shipyard (https://concordia.davidveksler.com/explore/?viewpoint=shipyard-open-section)
+
+[Image: A lift cabin with a glass floor, rows of seats and long ceiling lights]
+
+Glass and room light. The floor reflects this cabin’s own lamps. Open the ascender cabin (https://concordia.davidveksler.com/explore/?viewpoint=ascender-cabin)
+
+[Image: A vertical farm aisle with rows of lettuce, pink grow lights and a yellow harvesting gantry]
+
+Repetition with a reason. Exact racks, irregular plants, one machine at work. No real lights are used on this deck. Open the grow deck (https://concordia.davidveksler.com/explore/?viewpoint=farm-grow-deck)
+
+[Image: Symmetrical interior of a zero-gravity train with padded cream walls and green panels]
+
+Close-range interior. Restraints and handholds explain weightlessness. Open the express (https://concordia.davidveksler.com/explore/?viewpoint=express-interior)
+
+### Known limits
+
+- The 60 fps goal at Ultra on an RTX 3060 at 1080p was not met on the street in the runs reviewed here (48.5 fps on 2026-11-18). Dense cabins ran slower.
+- Thin structure still shimmers in motion. The project’s own conclusion is that a further halving needs temporal antialiasing.
+- A cold jump into a new area can still stall while programs link.
+- The close-range people have not been judged in motion.
+
+## Four worked reviews
+
+These are proposed exercises. The outcomes are criteria to test.
+
+#### The factory that looks like debris
+
+Observation. Bright machines float on a dark grid. You cannot trace the length of the building.
+
+First test. Neutral gray, nearest LOD forced. If the supports return, fix visibility. If they exist but vanish at distance, check projected size and contrast.
+
+Change. Give two continuous crane rails a lighter paint. Tie crossbeams to supports at a steady interval. Put work lights where machines meet rails. Leave the rest quiet.
+
+Pass. The bay reads from front to back at thumbnail size, and each machine sits on a plausible carriage.
+
+#### The beautiful lobby nobody can navigate
+
+Observation. Visitors see a sculpture, a sign and a glass cylinder, and miss the lift.
+
+First test. Hide the signs and approach from both doors.
+
+Change. Give the lift a threshold, door seam, call button and lit reveal. Run a paving band to the opening. Move the sculpture to the edge of the waiting area.
+
+Pass. A new viewer points to the boarding place without help.
+
+#### The night room with a milky window
+
+Observation. The view is foggy and the furniture is nearly black.
+
+First test. Toggle glazing and interior lights separately. See whether the haze follows the pane, a reflection or a screen effect.
+
+Change. Remove duplicate panes, cut tint and move the brightest fixture out of the reflection. Add a low wall wash and a highlight on the handrail.
+
+Pass. At the original exposure the view keeps its dark detail, the seat reads and the pane shows near its frame.
+
+#### The prototype that should look like a product
+
+Observation. A small vehicle is tubes, boxes and warning stripes. A brace blocks the driver.
+
+First test. Pose the driver, sweep the mechanism and capture the eye view. Mark the volume that must stay clear.
+
+Change. Keep the pivots. Group batteries under one serviceable cover, fold the brace into the frame, expose the hinge that explains the motion and put hazard color only at pinch points.
+
+Pass. Front and rear read in silhouette, the driver can see, nothing clips, and a close-up shows how the cover comes off.
+
+## Acceptance checklist
+
+Capture a clean wide shot, an approach, a close contact, a reverse angle and a short moving sequence, at identical settings before and after. Ticks are saved in this browser.
+
+- [ ] Real GPU. The renderer string is recorded with the captures.
+- [ ] Readability. A fresh viewer names the subject, scale and intended action within five seconds.
+- [ ] Structure. Main supports read across the frame. Joints survive a close look.
+- [ ] Scale. Two independent cues agree, such as a handrail and a doorway.
+- [ ] Materials. Paint, metal, rubber, fabric and glass respond differently as the light moves.
+- [ ] Light. The dominant light has a source. Contacts are grounded. Shadows keep enough detail to navigate.
+- [ ] Glass. Straight and grazing views work, with no duplicate reflections or sorting faults.
+- [ ] Use. Paths are clear. Hands, feet and attachments touch what they should. Moving parts have clearance.
+- [ ] Motion. No distracting shimmer, sudden disappearance, camera clipping or change in texture scale.
+- [ ] Delivery. The GLB and the production frame were both inspected. Relevant console errors are gone.
+- [ ] Performance. Bytes, median and p95 frame time, draws, triangles and program count are compared on the target device, from a cold cache.
+- [ ] Scope. The original problem is solved and unrelated behavior is unchanged.
+- [ ] Verdict. Someone other than the builder looked at the pair at normal size.
+
+## Brief for a coding agent
+
+Copy this into a task. Replace the brackets and delete checks that do not apply.
+
+```
+Read https://cheatsheets.davidveksler.com/photorealism-blender-threejs.txt in full and follow its operating rules.
+
+GOAL
+Improve the realism and clarity of [subject] in [project]. The viewer should understand [what it is, how it works, where to go] at once. The defining shot is [camera or link]. Also inspect [second angle] and [motion path].
+
+PROBLEM
+The visible defect is [specific evidence from the image]. My hypothesis is [cause]. Test it against at least one alternative. Rule out rendering errors, transforms, culling, LOD and material bindings before remodeling.
+
+BOUNDARIES
+Preserve [dimensions, interfaces, motion, physics, interactions, style]. You may change [assets and systems]. Leave [excluded systems] alone. Do not upgrade Three.js or Blender.
+
+APPROACH
+Save a baseline at fixed settings on a real GPU. Start with [highest-impact change]. Make one representative section convincing at the intended camera distance before extending it. Use Blender for [bespoke shapes, baked detail] and Three.js for [placement, animation, visibility]. Reuse existing materials and assets. Put the change behind a flag.
+
+LOOK
+[Materials, light sources, condition, manufacturing logic.] Show how parts connect and how a person uses the space. Keep [sightline] clear. Avoid [failure modes].
+
+LIMITS
+Compare on [device, viewport, quality tier, build]. Stay within [bytes, memory, frame time, draws]. Add no runtime lights and no new shader program variants without saying so. Run [checks].
+
+RETURN
+1. Matched before and after images at the same pose, plus a short motion check.
+2. The cause you confirmed, and the causes you ruled out.
+3. Measured cost against the noise floor.
+4. Remaining defects and assumptions, with measured, observed and assumed kept apart. Say "not run" for anything you did not run.
+
+ACCEPT WHEN
+[Three observable outcomes.] I make the final visual verdict. List unrelated findings separately and do not fix them.
+```
+
+Last question. If you could keep one change from this pass, which would make the image most believable? Save a comparison with only that change. It tells you what to do first next time.
+
+## Sources
+
+Concordia figures come from its engineering notes and test reports, October to December 2026, mostly on an RTX 3060 and a Radeon AI PRO R9700. External facts were checked on 2026-12-21.
+
+- About Concordia (https://concordia.davidveksler.com/about/): model statistics, performance notes and what was simplified
+- Three.js migration guide (https://github.com/mrdoob/three.js/wiki/Migration-Guide): every entry in the version table
+- Three.js WebGLRenderer (https://threejs.org/docs/#WebGLRenderer): tone mapping, output color space, reversed depth, `compileAsync`
+- Blender 4.5 manual, glTF 2.0 (https://docs.blender.org/manual/en/4.5/addons/import_export/scene_gltf2.html): baked occlusion and the `glTF Material Output` group
+- Blender 4.5 manual, render baking (https://docs.blender.org/manual/en/4.5/render/cycles/baking.html): margins, cages, Selected to Active
+- Blender 4.5 manual, color management (https://docs.blender.org/manual/en/4.5/render/color_management.html): AgX and Khronos PBR Neutral
+- Khronos KTX artist guide (https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md): ETC1S and UASTC choices
+- glTF 2.0 specification (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html): texture channels, color spaces and normal-map orientation
+
+Related: Artificial gravity calculator (https://cheatsheets.davidveksler.com/artificial-gravity-calculator.html), Space habitats and life support (https://cheatsheets.davidveksler.com/space-habitats-life-support.html), AI coding agents compared (https://cheatsheets.davidveksler.com/ai-coding-agents-compared.html), Agentic AI (https://cheatsheets.davidveksler.com/agentic-ai.html).

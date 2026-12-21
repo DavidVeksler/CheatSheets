@@ -99,3 +99,13 @@ Six sheets link to Concordia's present-day research page `/research/data-centers
 ## Search links (2026-12-15)
 
 Five contextual links: the O'Neill page from this calculator's design list (was the glossary) and from the rotating-habitat row of `space-habitats-life-support.html`; the leak-time page from that sheet's cabin-pressure row; the skyhook page from `rocket-equation-calculator.html` (tethers) and `rockets-and-spaceflight.html` (Beyond). `/science/oneill-cylinder/` is new: deploy Concordia before this site, and run `python scripts/check_concordia_links.py --live` first, which fails while the page is missing.
+
+## Photorealism guide (2026-12-21)
+
+`photorealism-blender-threejs.html` uses Concordia as its case study (rendering and performance, so the "design value" tag does not apply). Concordia's `/about/#performance` section links back to it.
+
+- `photorealism-blender-threejs.txt` is the twin to give coding agents. It is generated from the HTML by `python scripts/build_agent_text.py`; never edit it. The site build fails when it is stale.
+- Figures come from the Concordia repo: `docs/18_qa_performance.md`, `docs/performance/`, `docs/08_visual_fidelity.md`, and `docs/specs/` (aerial-photorealism, exterior-longrange-photoreal, exterior-realism, tree-closeup-realism, ascender-photoreal, near-detail-pass, express-cabin, express-interior-photoreal, character-regen, habitat2100-performance-study), plus `docs/launch/spinward-look-gap.md` and `spinward-style-gap-audit.md`.
+- Code blocks were run on 2026-12-21: Three.js 0.188 (Chromium, RTX 3060), Blender 4.5.10 LTS, Playwright. Re-run them when the version table is refreshed; that table rots with each Three.js release.
+- Images: `images/photorealism/` (Concordia stills and QA pairs). OG card: `python scripts/render_og_photorealism.py`.
+- Deploy this site before Concordia, or the About link returns 404.
