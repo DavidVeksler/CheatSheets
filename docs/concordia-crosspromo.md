@@ -109,3 +109,20 @@ Five contextual links: the O'Neill page from this calculator's design list (was 
 - Code blocks were run on 2026-12-21: Three.js 0.188 (Chromium, RTX 3060), Blender 4.5.10 LTS, Playwright. Re-run them when the version table is refreshed; that table rots with each Three.js release.
 - Images: `images/photorealism/` (Concordia stills and QA pairs). OG card: `python scripts/render_og_photorealism.py`.
 - Deploy this site before Concordia, or the About link returns 404.
+
+### Screenshot map for a future refresh
+
+The following maps the eight figures in `photorealism-blender-threejs.html`. Paths in the first column are relative to this repo; Concordia paths are relative to `~/Projects/concordia-space-habitat`. The five viewpoint IDs are linked from the figures themselves and defined in Concordia's `src/viewpoints.ts`. They identify the intended scene, but do not establish the original capture settings or guarantee the same framing in a newer build.
+
+| Cheatsheet image | Concordia viewpoint or QA pose | Notes |
+| --- | --- | --- |
+| `images/photorealism/street.avif` | `residential-street` | Opening figure; also the source for `images/photorealism-blender-threejs.png` via `scripts/render_og_photorealism.py`. |
+| `images/photorealism/shipyard.avif` | `shipyard-open-section` | Shipyard open pressure section. |
+| `images/photorealism/cabin.avif` | `ascender-cabin` | Ascender cabin interior. |
+| `images/photorealism/farm.avif` | `farm-grow-deck` | Farm grow deck. |
+| `images/photorealism/express.avif` | `express-interior` | Axial express interior. |
+| `images/photorealism/leaf-light-pair.avif` | Tree close-up QA, likely C2 | Historical lighting comparison; `scripts/tree-closeup-views.mjs` defines the C1 to C4 custom poses and compares `foliageLight=legacy` with current lighting. `docs/specs/tree-closeup-realism-spec.md` documents the C2 crop. Exact source and pose of this particular pair are not verified. |
+| `images/photorealism/lod-match.avif` | Tree LOD QA at `groundside-park` | The documented three-way columnar comparison is `docs/img/tree-closeup/columnar-lod-match.avif`; `scripts/tree-lod-match-qa.mjs` sets up the isolated tree row. The cheatsheet file is not byte-identical to that sheet, so its exact crop or encoding is unverified. |
+| `images/photorealism/terrace-pair.avif` | Public realm QA, likely `pr-cafe-terrace` | `scripts/poses/public-realm.json` defines the custom pose; `docs/specs/public-realm-spec.md` documents the before/after capture and terrace sheet. The exact source and crop of this pair are unverified. |
+
+The last three figures illustrate historical before/after or LOD comparisons. A future refresh must retain the controls and the meaning of their captions, or update the captions to match newly captured evidence. Do not replace them with a single current viewpoint screenshot.
