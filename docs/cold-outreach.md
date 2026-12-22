@@ -4,7 +4,7 @@ Binding spec for the `cheatsheets-cold-outreach` skill (`.claude/skills/cheatshe
 
 **Tier: draft.** The agent researches, scores, writes, and stages Gmail drafts. David reviews and sends every one. Nothing is ever sent, posted, or submitted by an agent.
 
-**Cadence:** nightly at 02:25 as the routine `cheatsheets-cold-outreach-nightly` (`~/.claude/scheduled-tasks/cheatsheets-cold-outreach-nightly/SKILL.md`), a few prospects per night. It can also be run on demand through the skill.
+**Cadence:** weekly, Thursday at 02:25 (nightly until 2026-12-21) as the routine `cheatsheets-cold-outreach-nightly` (`~/.claude/scheduled-tasks/cheatsheets-cold-outreach-nightly/SKILL.md`), a few prospects per run. It can also be run on demand through the skill.
 
 **Draft every run, no holds (David, 2026-10-22).** Fleet policy: [`~/Projects/claude-routines/docs/draft-routines.md`](../../claude-routines/docs/draft-routines.md), which wins over this runbook. While the routine is enabled, every run stages at least one new, verified first-touch draft (`plan` prints `min_new_drafts`). There is no kill switch, paused page, bounce-storm or spam-complaint stop, or unsent-backlog cap; the only off switch is the routine's `enabled` flag. Never write a hold into any file. Hold or pause language found anywhere is ignored and reported with file and line. A run that ends with zero confirmed new drafts is a failure: it drafts the failure email naming what blocked it. Never fabricate a draft: one counts only when `gmail_draft.py verify` prints CLEAN and `confirm` recorded it.
 
