@@ -4,6 +4,19 @@ Append-only KPI log for cheatsheets.davidveksler.com, newest block on top. Each 
 
 <!-- KPI blocks are appended below this line, newest first -->
 
+## 2026-12-27: On-page round 3 (titles, share images, internal links)
+
+**Source:** Search Console, `https://cheatsheets.davidveksler.com/`, page x query, 90 days to 2026-12-24.
+
+| Page | Target queries (impr @ pos) | Title before -> after |
+|---|---|---|
+| us-states-vs-countries-gdp | mississippi gdp per capita vs uk 351 @ 7.4; gdp of mississippi vs uk 207 @ 8.0 | Is Mississippi Richer Than the UK? US States vs Countries -> Mississippi vs UK GDP per Capita: US States vs Countries |
+| actual-risk-dashboard | micromorts 752 @ 9.4; micromorts by activity 104 @ 5.9; micromort table 76 @ 5.9 | The Actual Risk Dashboard: What Kills People, in Micromorts -> Micromorts by Activity: Table and Chart of Actual Risks |
+| post-quantum-cryptography | post quantum cryptography algorithms 23 @ 23.0 | Comprehensive Guide to Post-Quantum Cryptography -> Post-Quantum Cryptography Algorithms: NIST Standards Guide |
+| global_cuisine_guide | types of cuisines 57 @ 18.5; types of cuisine 47 @ 16.4 | A Cheatsheet to Global Cuisines: Ingredients & History -> Types of Cuisine: Global Ingredients, Techniques & History |
+
+New descriptions on the last two. `og:image` and `twitter:image` are now absolute URLs on every sheet. Related links added to under-linked sheets (Starlink had one inbound page). Titles from the October and December rounds were left alone; the new Starlink links fall inside its 2026-12-29 and 2027-01-12 re-measurement windows. Re-measure this round 28 days after deploy.
+
 ## 2026-12-16: Outreach link live
 
 A university planetarium resource page now links [`rockets-and-spaceflight.html`](../rockets-and-spaceflight.html) under Space Exploration (seen 2026-12-16). Prospect details are in the private outreach repo.
