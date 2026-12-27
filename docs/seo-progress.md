@@ -17,6 +17,8 @@ Append-only KPI log for cheatsheets.davidveksler.com, newest block on top. Each 
 
 New descriptions on the last two. `og:image` and `twitter:image` are now absolute URLs on every sheet. Related links added to under-linked sheets (Starlink had one inbound page). Titles from the October and December rounds were left alone; the new Starlink links fall inside its 2026-12-29 and 2027-01-12 re-measurement windows. Re-measure this round 28 days after deploy.
 
+**H2 headings (follow-up, same day):** 15 sheets had no H2 and now have one per section, styled as before (layout compared at 1440 px, 375 px and print: no differences): api-design, ashihara-karate, automotive-innovation-timeline, baofeng-uv5r-quick-ref, buddhism-core-principles, conscious-leadership-contexts, emergency-radio-card, home-maintenance-guide, housing-comparison, human-evolution, judo, leadership, p-doom-calculator, p-doom-test-harness, weight-loss-levers. `aisafety` already renders 10 H2s from script. Judo, ashihara and leadership were retitled in October, so their 2027-01-12 re-measurement also includes this change.
+
 ## 2026-12-16: Outreach link live
 
 A university planetarium resource page now links [`rockets-and-spaceflight.html`](../rockets-and-spaceflight.html) under Space Exploration (seen 2026-12-16). Prospect details are in the private outreach repo.
