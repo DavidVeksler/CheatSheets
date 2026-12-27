@@ -1655,10 +1655,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
   <script>
-   var ttTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var ttList = ttTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
-        var poTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
-        var poList = poTriggerList.map(function (el) { return new bootstrap.Popover(el, { trigger: 'hover focus', sanitize: false }); })
+   // Bootstrap loads with defer, so wait for DOMContentLoaded before using it.
+   document.addEventListener('DOMContentLoaded', function () {
+        const bs = window.bootstrap;
+        if (bs) {
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bs.Tooltip(el));
+            document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => new bs.Popover(el, { trigger: 'hover focus', sanitize: false }));
+        }
 
         const paliSwitch = document.getElementById('paliToggleSwitch');
         const termEls = document.querySelectorAll('.toggle-term');
@@ -1671,7 +1674,7 @@
                 const pi = termEl.querySelector('.pi');
                 if (en && pi) {
                     const tooltipEl = termEl.closest('[data-bs-toggle="tooltip"]') || termEl;
-                    const tooltip = bootstrap.Tooltip.getInstance(tooltipEl);
+                    const tooltip = bs ? bs.Tooltip.getInstance(tooltipEl) : null;
                     if (isPali) {
                         en.style.display = 'none';
                         pi.style.display = 'inline';
@@ -1690,6 +1693,7 @@
         }
         paliSwitch.addEventListener('change', updateTermDisplay);
         updateTermDisplay();
+   });
   </script>
    <footer class="container text-center pb-3">
 
