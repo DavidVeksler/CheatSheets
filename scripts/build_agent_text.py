@@ -18,7 +18,7 @@ from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://cheatsheets.davidveksler.com/"
-SHEETS = ["photorealism-blender-threejs.html"]
+SHEETS = ["building-browser-worlds.html", "photorealism-blender-threejs.html"]
 SKIP = {"script", "style", "button", "form", "nav", "footer", "input", "label"}
 VOID = {"img", "br", "input", "meta", "link", "hr"}
 

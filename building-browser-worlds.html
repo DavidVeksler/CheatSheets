@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Open Worlds in the Browser: Field Guide</title>
+<meta name="description" content="How two browser cities of about 45,000 buildings each are planned, streamed, lit and populated. Tested code, a tile budget calculator, common mistakes and a copy-ready brief for coding agents.">
+<meta name="keywords" content="open world three.js, procedural city generation, world streaming webgl, tile streaming, deterministic generation, city generator, shader stall, LOD streaming, browser game world">
+<link rel="canonical" href="https://cheatsheets.davidveksler.com/building-browser-worlds.html">
+<link rel="alternate" type="text/plain" href="building-browser-worlds.txt" title="Plain text for coding agents">
+<meta property="og:title" content="Building Open Worlds in the Browser: Field Guide">
+<meta property="og:description" content="One city was compiled from survey data. The other was invented from a seed. How each is planned, streamed, lit and filled with life.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cheatsheets.davidveksler.com/building-browser-worlds.html">
+<meta property="og:image" content="https://cheatsheets.davidveksler.com/images/building-browser-worlds.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two browser cities side by side: Manhattan above Central Park and a district inside the Concordia habitat">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building Open Worlds in the Browser: Field Guide">
+<meta name="twitter:description" content="How two browser cities of about 45,000 buildings are planned, streamed, lit and filled with life.">
+<meta name="twitter:image" content="https://cheatsheets.davidveksler.com/images/building-browser-worlds.png">
+<meta name="twitter:creator" content="@heroiclife">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Building Open Worlds in the Browser: Field Guide","description":"A reference for planning, streaming, lighting and populating large browser worlds, drawn from the source of two cities: Blendi's Manhattan and David Veksler's Concordia.","author":{"@type":"Person","@id":"https://davidveksler.com/#person","name":"David Veksler","url":"https://davidveksler.com/"},"creditText":"Produced by a governed multi-agent Claude Code pipeline; author of record David Veksler","publisher":{"@type":"Organization","name":"David Veksler Cheatsheets"},"datePublished":"2026-12-26","image":"https://cheatsheets.davidveksler.com/images/building-browser-worlds.png","mentions":[{"@type":"VideoGame","name":"Manhattan","url":"https://patch.gg/games/blendi/manhattan"},{"@type":"WebApplication","name":"Concordia","url":"https://concordia.davidveksler.com/explore/"}],"keywords":"open world, procedural city, Three.js, WebGL, tile streaming, deterministic generation, coding agents"}
+</script>
+<style>
+@layer base,layout,parts,print;
+@layer base{
+:root{color-scheme:light dark;
+--bg:light-dark(#e6e7e8,#1c1d1e);--panel:light-dark(#f4f5f5,#262829);--ink:light-dark(#17191b,#e9ebec);--soft:light-dark(#4a4f54,#b0b6bb);
+--line:light-dark(#bfc3c6,#43474a);--link:light-dark(#0b5394,#7fbdf2);--code:light-dark(#dcdfe1,#121314);
+--m:light-dark(#0c6640,#6fd3a0);--o:light-dark(#855000,#efb756);--r:light-dark(#4a4f54,#b0b6bb);
+--disp:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;--body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;--mono:"Cascadia Code",Consolas,ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.58 var(--body)}
+h1,h2,h3{font-family:var(--disp);line-height:1.12;text-wrap:balance;font-weight:600}
+h2{font-size:clamp(1.55rem,3vw,2.1rem);margin:0 0 .6rem}h3{font-size:1.18rem;margin:1.7rem 0 .4rem}
+p,li{text-wrap:pretty}p{margin:.6rem 0}a{color:var(--link);text-underline-offset:.16em}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+code,pre{font-family:var(--mono);font-size:.86em}code{background:var(--code);padding:.08em .3em;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:.9rem 1rem;overflow:auto;line-height:1.5;margin:.7rem 0;tab-size:2}pre code{background:none;padding:0;font-size:1em;overflow-wrap:normal}
+img{max-width:100%;height:auto;display:block}
+button,input,select{font:inherit;color:inherit}
+}
+@layer layout{
+.wrap{max-width:1320px;margin:auto;padding:0 clamp(1rem,3vw,2.2rem)}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 0;font-size:.92rem}
+.mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1rem,3vw,2.4rem);align-items:end;padding:.6rem 0 1.4rem}
+.mast h1{font-size:clamp(2.1rem,4.6vw,3.7rem);margin:0 0 .8rem}.mast figure{margin:0}
+.ramp{display:grid;grid-template-columns:repeat(17,1fr);height:22px;border:1px solid var(--line)}
+.body{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(1.4rem,3vw,3rem);padding-top:1.8rem}
+nav.toc{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;font-size:.92rem}
+nav.toc ol{list-style:none;margin:0;padding:0}nav.toc a{display:block;padding:.28rem .5rem;color:var(--ink);text-decoration:none;border-radius:4px}nav.toc a:hover{background:var(--panel);text-decoration:underline}
+main>section{padding:0 0 2.6rem;margin:0 0 2.2rem;border-bottom:1px solid var(--line)}main>section:last-child{border:0}
+main p,main li{max-width:74ch}
+@media(max-width:960px){.mast{grid-template-columns:1fr}.mast figure{order:-1}.body{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;max-height:none}nav.toc ol{columns:2}}
+}
+@layer parts{
+.lede{font-size:1.12rem;max-width:52ch}figcaption,.note{color:var(--soft);font-size:.9rem;margin-top:.4rem;max-width:80ch}
+figure{margin:1.2rem 0}figure > a{display:block}figure img{border:1px solid var(--line);border-radius:4px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.38rem .8rem;cursor:pointer}.btn:hover{border-color:var(--ink)}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.1rem clamp(1rem,2.5vw,1.6rem)}
+.agent li{margin:.42rem 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel);margin:.9rem 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.48}th,td{padding:.55rem .7rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}thead th{font-family:var(--disp);background:var(--code)}td:first-child{font-weight:600}
+table.wide{min-width:820px}
+.e{display:inline-block;font:600 .76rem/1.3 var(--disp);border:1px solid currentColor;border-radius:3px;padding:.05rem .32rem;white-space:nowrap}
+.e.m{color:var(--m)}.e.o{color:var(--o)}.e.r{color:var(--r)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem 1.6rem}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem}.calc h3{margin-top:0}
+.calc label{display:grid;grid-template-columns:1fr 8.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.94rem}.calc input,.calc select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.3rem .45rem}
+.calc output{display:block;font:600 1.5rem/1.2 var(--disp);margin-top:.7rem}.calc output small{display:block;font:400 .94rem/1.45 var(--body);margin-top:.25rem}
+.filter{width:min(100%,430px);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.5rem .7rem}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:1.1rem}.shots figure{margin:0}
+.check{list-style:none;padding:0}.check label{display:grid;grid-template-columns:1.3rem 1fr;gap:.55rem;padding:.3rem 0}.check input{width:1.1rem;height:1.1rem;margin-top:.25rem}
+.codehead{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+pre.brief{white-space:pre-wrap;font-family:var(--body);font-size:.96rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.6rem .9rem;margin:.55rem 0}summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--line);padding:1.4rem 0 2.4rem;font-size:.92rem;color:var(--soft)}
+}
+@layer print{@media print{nav.toc,.btn,.filter{display:none}.body{display:block}}}
+@layer layout{.mast{grid-template-columns:minmax(0,1fr)}.mast h1{margin-bottom:.6rem}.mast .lede{max-width:70ch}.pair{display:grid;gap:1rem 1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.pair figure{order:0}}
+@layer parts{#world{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border-radius:4px}#world:active{cursor:grabbing}
+.calc .ctl{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;margin-top:.8rem}.calc .ctl label{display:flex;gap:.5rem;margin:0}.calc .ctl input[type=number]{width:8rem}.calc .ctl input[type=checkbox]{width:1.1rem;height:1.1rem}
+#wstat{margin:.6rem 0 0;font-variant-numeric:tabular-nums;min-height:3.2em}pre code button{display:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<div class="top"><a href="./">Cheat sheets</a><button class="btn" id="theme" type="button">Light / dark</button></div>
+<div class="mast">
+<div>
+<h1>Building Open Worlds in the Browser</h1>
+<p class="lede">Two cities of about 45,000 buildings, each running in a browser tab. One was compiled from survey data. The other was invented from a seed. This guide covers what each had to solve and which method to copy.</p>
+<p><a href="https://patch.gg/games/blendi/manhattan">Manhattan</a> is Blendi’s open-source game. <a href="https://concordia.davidveksler.com/explore/">Concordia</a> is my space habitat with four cities inside it. Both use Three.js and WebGL 2, and both were built largely with coding agents.</p>
+</div>
+<div class="pair">
+<figure><a href="https://patch.gg/play/blendi/manhattan"><img src="images/building-browser-worlds/manhattan-park.webp" width="960" height="540" fetchpriority="high" alt="Aerial view over a leafy Central Park toward the towers of Midtown Manhattan"></a><figcaption><strong>Surveyed.</strong> Manhattan, rendered by the game. Image © 2026 Blendi, MIT license.</figcaption></figure>
+<figure><a href="https://concordia.davidveksler.com/explore/?viewpoint=rotor3-rooftop-panorama"><img src="images/building-browser-worlds/concordia-rooftops.webp" width="960" height="540" alt="Rooftops and blossoming trees in a city that curves up on both sides between tall lattice towers"></a><figcaption><strong>Invented.</strong> Concordia, <a href="https://concordia.davidveksler.com/explore/?viewpoint=rotor3-rooftop-panorama">from this rooftop</a>.</figcaption></figure>
+</div>
+</div>
+</header>
+
+<div class="wrap body">
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#start">Start here</a></li>
+<li><a href="#compare">The two worlds</a></li>
+<li><a href="#truth">Pick a source of truth</a></li>
+<li><a href="#plan">Plan the world</a></li>
+<li><a href="#pack">Ship or generate</a></li>
+<li><a href="#stream">Stream it</a></li>
+<li><a href="#detail">Detail and landmarks</a></li>
+<li><a href="#light">Light it with maps</a></li>
+<li><a href="#stalls">Prevent stalls</a></li>
+<li><a href="#life">Traffic and people</a></li>
+<li><a href="#play">Things to do</a></li>
+<li><a href="#agents">Work with agents</a></li>
+<li><a href="#mistakes">Common mistakes</a></li>
+<li><a href="#accept">Acceptance checklist</a></li>
+<li><a href="#brief">Brief for an agent</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol></nav>
+
+<main>
+<section id="start">
+<h2>Start here</h2>
+<p>A large world is a data problem first. Decide where the facts come from, give every place an address, and make each address loadable by itself. Rendering, traffic and gameplay then read the same plan.</p>
+<div class="agent">
+<h3 style="margin-top:0">Ten decisions, in order</h3>
+<p>Agents can fetch this page as plain text: <a href="building-browser-worlds.txt">building-browser-worlds.txt</a>.</p>
+<ol>
+<li><strong>Source of truth.</strong> Survey data, written rules, or rules around a few fixed places. <a href="#truth">Choose</a></li>
+<li><strong>Units and origin.</strong> Meters in the data. Keep coordinates near the camera small enough for 32-bit floats.</li>
+<li><strong>Cell size.</strong> Start between 100 and 200 m for a street-level city. <a href="#stream">Calculate the load</a></li>
+<li><strong>Address scheme.</strong> Any cell can be built alone and always comes out the same. <a href="#plan">Code</a></li>
+<li><strong>One finished street.</strong> Take it to final quality before you scale. Manhattan’s build guide starts with 21 buildings on Greene Street.</li>
+<li><strong>Three or four detail rings,</strong> each with a separate exit distance.</li>
+<li><strong>A work budget per frame.</strong> Every builder must be able to pause. <a href="#stream">Code</a></li>
+<li><strong>Far light from maps.</strong> Height, sun and glow textures cover what shadow maps and real lights cannot. <a href="#light">Table</a></li>
+<li><strong>Override rules.</strong> Say how a handmade place removes the generated one under it. <a href="#detail">Rules</a></li>
+<li><strong>Checks without a browser.</strong> No building on a road, every door reachable, same seed gives the same hash.</li>
+</ol>
+</div>
+<h3>How claims are marked</h3>
+<p><span class="e m">Measured</span> is a number computed from the published files or recorded by a project’s own checks. <span class="e o">Source</span> was read in the code. <span class="e r">Rule</span> is a design judgment. Manhattan facts come from its public repository at commit <code>969d71b</code>. I did not benchmark its frame rate.</p>
+</section>
+
+<section id="compare">
+<h2>The two worlds</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Comparison of Manhattan and Concordia"><table class="wide"><thead><tr><th scope="col">Question</th><th scope="col">Manhattan</th><th scope="col">Concordia</th></tr></thead><tbody>
+<tr><td>Where does the plan come from?</td><td>City footprints, roads, terrain, trees and lot records, converted offline</td><td>A seed, a rule set and fixed story places, generated on the visitor’s machine</td></tr>
+<tr><td>Buildings</td><td>45,167</td><td>45,996 in four cities</td></tr>
+<tr><td>Trees in the plan</td><td>141,814 tile records</td><td>487,149</td></tr>
+<tr><td>Loading unit</td><td>160 m square tile, 2,959 in all</td><td>654 × 480 m planning bay, 144 per city, split into smaller render cells</td></tr>
+<tr><td>City plan download</td><td>20.1 MB pack holding 57.4 MB of JSON. Median tile 7.5 KB</td><td>None. Code and seed only</td></tr>
+<tr><td>Plan cost on the client</td><td>Decompress and parse a tile</td><td>270 to 540 ms per city for the base plan in Node, run in a worker. Trees, planting and water add more</td></tr>
+<tr><td>Shared world code</td><td>137,119 lines in 165 files under <code>city/</code></td><td>290,403 lines of TypeScript in 1,184 files, including ships, story and interface</td></tr>
+<tr><td>Handmade places</td><td>646,865 lines in 336 files under <code>districts/</code></td><td>A few landmarks and story sets. Most places come from rules</td></tr>
+<tr><td>Ground shape</td><td>Surveyed terrain</td><td>Inside of a 5 km wide cylinder. Down points outward</td></tr>
+<tr><td>Main strength</td><td>Specific places you recognize</td><td>Any place can be regenerated, and one rule improves every street</td></tr>
+<tr><td>Main cost</td><td>Many datasets, rights and exceptions to maintain</td><td>Places can look alike until the rules carry real differences</td></tr>
+</tbody></table></div>
+<p class="note">Counts taken on 2026-12-26. Line counts include comments and blank lines.</p>
+<p><strong>The line count is the surprise.</strong> Survey data gave Manhattan its layout. The recognizable places are 336 separate scripts, with 4.7 times as many lines as the shared city code. Good data does not remove the authoring work. It tells you where to spend it.</p>
+</section>
+
+<section id="truth">
+<h2>Pick a source of truth</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Choosing a source of truth"><table class="wide"><thead><tr><th scope="col">Approach</th><th scope="col">Use it when</th><th scope="col">You must build</th><th scope="col">It fails when</th></tr></thead><tbody>
+<tr><td>Survey data</td><td>The place exists and visitors know it</td><td>Importers, projection, cleanup, dated snapshots, a rights record for each file</td><td>Layers disagree. Roads from one year cross buildings from another</td></tr>
+<tr><td>Rules and a seed</td><td>The place is fictional, or must be endless or easy to change</td><td>Hierarchy, constraints, automatic checks, enough variety</td><td>Rules only vary size and color, so every district feels the same</td></tr>
+<tr><td>Rules around fixed places</td><td>A story or landmark must stay put in a generated world</td><td>Reservations that the generator reads before it cuts streets</td><td>The handmade place is dropped on top afterward and the seam shows</td></tr>
+<tr><td>Real layout, invented detail</td><td>You have footprints and heights but no facades</td><td>A style guess from age, use, height and lot width</td><td>Guesses are presented as fact</td></tr>
+</tbody></table></div>
+<h3>Working with public data</h3>
+<ul>
+<li><strong>Save the raw download with its date and dataset ID.</strong> Live datasets change. Manhattan’s guide warns that an exact rebuild needs matching snapshots.</li>
+<li><strong>Join on stable IDs.</strong> Building records link through the city’s building number. Matching by address or nearest point creates quiet errors.</li>
+<li><strong>Stop the build on a missing input.</strong> Some of Manhattan’s older importers log an error and continue. Its docs warn that a missing file can silently remove a district.</li>
+<li><strong>Keep a license record per output file.</strong> Manhattan ships <code>ASSET_NOTICES.json</code> with sources, changes and hashes. An open code license does not cover the data. One curb layer has a use limit, so its guide says to leave it out until the permitted scope is confirmed.</li>
+<li><strong>Use a survey for more than position.</strong> Pavement ratings drive wear, aerial photos drive roof color, and measured crowns shape trees.</li>
+</ul>
+<h3>Inventing a place that feels planned</h3>
+<ul>
+<li><strong>Start with forces.</strong> In Concordia, gravity falls with height, so tall structures, farms and homes sit at different levels.</li>
+<li><strong>Give districts causes:</strong> age, density, wealth, a lake, a station. Color alone is a weak difference.</li>
+<li><strong>Fix some places first.</strong> The family home, tour path and stations are inputs. Streets are cut around them.</li>
+</ul>
+</section>
+
+<section id="plan">
+<h2>Plan the world</h2>
+<p>Divide space from the top down. Each level may only use the area its parent gave it. A building then cannot land on a road, because the road was removed before the lots were cut.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Planning hierarchy"><table><thead><tr><th scope="col">Level</th><th scope="col">Decides</th><th scope="col">Concordia example</th></tr></thead><tbody>
+<tr><td>World</td><td>Seed, fixed places, limits</td><td>Lift shafts, stations, sky height</td></tr>
+<tr><td>District</td><td>Use, age, density</td><td>About 40 per city, with borders that wander</td></tr>
+<tr><td>Bay</td><td>Arterial roads, structure</td><td>654 × 480 m</td></tr>
+<tr><td>Block</td><td>Local streets, parks</td><td>Recursive cuts snapped to 10 m</td></tr>
+<tr><td>Lot</td><td>Frontage, yard, entrance side</td><td>Every lot must touch a street</td></tr>
+<tr><td>Building</td><td>Form, floors, material, door</td><td>Weighted by district and lot</td></tr>
+<tr><td>Street life</td><td>Trees, lamps, seats, routes</td><td>Placed from the street and lot records</td></tr>
+</tbody></table></div>
+<h3>Give every decision its own random stream</h3>
+<p>Hash the seed, the address and the name of the decision. Adding a tree rule then leaves every building where it was. A single shared generator breaks this, because one extra call shifts everything after it.</p>
+<div class="codehead"><span class="note">JavaScript, tested in Node</span><button class="btn" type="button" data-copy="c-address">Copy</button></div>
+<pre tabindex="0"><code id="c-address">// FNV-1a over the address, then a murmur3 finalizer.
+export function hash(seed, ...parts) {
+  let h = (2166136261 ^ seed) >>> 0;
+  for (const ch of parts.join('|')) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+// mulberry32: a small generator that belongs to one decision in one cell.
+export function stream(seed, x, z, decision) {
+  let a = hash(seed, x, z, decision);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const heights = stream(20261226, 12, -4, 'heights');
+const trees = stream(20261226, 12, -4, 'trees'); // independent of heights</code></pre>
+<p><strong>Watch the borders.</strong> If a cell needs its neighbor’s result, isolated loading breaks. Put shared facts, such as the road along an edge, in the parent level or derive them from the edge’s own address.</p>
+<h3 id="invariants">Checks that run without a browser</h3>
+<ul>
+<li><strong>Separation:</strong> no building on a street, path, lake or reserved area. No tree in a doorway.</li>
+<li><strong>Access:</strong> every lot has frontage and every building has an entrance on it.</li>
+<li><strong>Connection:</strong> the street graph is one component. Every dead end is intended.</li>
+<li><strong>Isolation:</strong> build all cells in shuffled order and one at a time. Hashes must match the full build.</li>
+<li><strong>Bounds:</strong> counts, heights and open space stay inside stated limits.</li>
+</ul>
+<p>Concordia’s check on 2026-12-26 rebuilt all 144 bays of its first city separately and matched 11,729 buildings, 104,712 ground trees and 118,244 street props. <span class="e m">Measured</span></p>
+</section>
+
+<section id="pack">
+<h2>Ship tiles or generate them</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Shipping compiled tiles compared with generating"><table class="wide"><thead><tr><th scope="col">Choice</th><th scope="col">Best for</th><th scope="col">Cost</th><th scope="col">Detail to get right</th></tr></thead><tbody>
+<tr><td>Compiled tiles</td><td>Survey data, slow offline work, handmade edits</td><td>Download and storage</td><td>Version the tiles and the index together</td></tr>
+<tr><td>Generate in a worker</td><td>Compact rules that finish in under a second or two</td><td>Client CPU, on every visit</td><td>Return typed arrays as transferables so nothing is copied</td></tr>
+<tr><td>Both</td><td>Generated layout with baked light or navigation</td><td>A stale bake after a rule change</td><td>Store the plan hash in the bake and refuse a mismatch</td></tr>
+</tbody></table></div>
+<p>Compiling offline is worth it when the source data is large or the calculation is slow. If your generator already takes half a second in a worker, a tile pack adds download and a build step for little gain.</p>
+<h3>A small tile pack</h3>
+<p>Manhattan stores gzipped tiles end to end with an index of <code>[offset, length]</code>. The desktop edition’s server answers one tile per request. A static host can serve the same pack through HTTP range requests, if it supports them.</p>
+<div class="codehead"><span class="note">Node writer and browser reader, tested as a round trip</span><button class="btn" type="button" data-copy="c-pack">Copy</button></div>
+<pre tabindex="0"><code id="c-pack">import { gzipSync } from 'node:zlib';
+
+export function pack(tiles) {            // { "12_-4": {...}, ... }
+  const index = {}, parts = [];
+  let offset = 0;
+  for (const id of Object.keys(tiles).sort()) {
+    const bytes = gzipSync(JSON.stringify(tiles[id]));
+    index[id] = [offset, bytes.length];
+    parts.push(bytes);
+    offset += bytes.length;
+  }
+  return { index, data: Buffer.concat(parts) };
+}
+
+// Browser side. A host that ignores Range answers 200 with the whole file.
+export async function readTile(url, index, id, signal) {
+  const [start, length] = index[id];
+  const res = await fetch(url, { signal, headers: { Range: `bytes=${start}-${start + length - 1}` } });
+  if (res.status !== 206) throw new Error(`Range not supported: ${res.status}`);
+  return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();
+}</code></pre>
+<p><strong>For a static host without ranges,</strong> group neighboring tiles into files of a few hundred kilobytes. Manhattan’s web build groups tiles this way.</p>
+</section>
+
+<section id="stream">
+<h2>Stream it</h2>
+<p>Drag the camera or use the arrow keys. Every tile below is built from its address. Tiles nearest the camera get lots and trees, the next ring gets buildings, and the outer ring gets one block of mass.</p>
+<div class="calc" id="demo">
+<canvas id="world" width="1100" height="560" tabindex="0" role="img" aria-label="Map of generated tiles with three detail rings around a movable camera. The status text below reports the tile counts."></canvas>
+<div class="ctl"><label>Seed <input id="seed" type="number" value="20261226" step="1"></label><label><input id="hyst" type="checkbox" checked> Use exit margins</label><button class="btn" id="jitter" type="button">Rock back and forth 20 times</button></div>
+<p id="wstat" role="status"></p>
+</div>
+<p>Switch the margins off and press the button. The camera only sways a few meters across a tile edge, yet tiles rebuild on each pass. With margins they settle.</p>
+<h3>Rings that worked</h3>
+<div class="tw" tabindex="0" role="region" aria-label="Manhattan streaming distances"><table class="wide"><thead><tr><th scope="col">Manhattan, high quality</th><th scope="col">Enter</th><th scope="col">Leave</th><th scope="col">What it holds</th></tr></thead><tbody>
+<tr><td>Close shopfronts</td><td>103 m</td><td>131 m</td><td>Doors, windows, signs, goods</td></tr>
+<tr><td>Street life</td><td>198 m</td><td>220 m</td><td>Furniture, people, trees, cars, markings</td></tr>
+<tr><td>Simple street</td><td>325 m</td><td>358 m</td><td>Trees, cars, roofs. No people or furniture</td></tr>
+<tr><td>Tile data and buildings</td><td>475 m</td><td>560 m</td><td>Ground, roads, building shells, collision</td></tr>
+<tr><td>Skyline</td><td>Always</td><td></td><td>One simplified silhouette for the whole city</td></tr>
+</tbody></table></div>
+<p class="note">Read from <code>city/world.js</code>. Distances are from the camera to the nearest edge of the tile, or to the shopfront row. <span class="e o">Source</span></p>
+<form class="calc" id="tilecalc" onsubmit="return false"><h3>Tile budget</h3>
+<div class="two"><div>
+<label for="t-u">Tile width, m<input id="t-u" type="number" value="160" min="1"></label>
+<label for="t-r">Load radius, m<input id="t-r" type="number" value="475" min="1"></label>
+<label for="t-d">Detail radius, m<input id="t-d" type="number" value="198" min="0"></label>
+</div><div>
+<label for="t-v">Speed, m/s<input id="t-v" type="number" value="30" min="0"></label>
+<label for="t-k">Compressed tile, KB<input id="t-k" type="number" value="7.5" min="0" step="0.1"></label>
+<label for="t-b">Build time per tile, ms<input id="t-b" type="number" value="40" min="0"></label>
+</div></div>
+<output id="t-out"></output></form>
+<p class="note">Average live tiles are 1 + 4R/u + πR²/u². New tiles per second in straight travel are v(2R + u)/u². Measure your own build time. The 40 ms default is only a starting value.</p>
+<h3>What to build next</h3>
+<ol>
+<li><strong>Ground under the player,</strong> then collision, then nearby building shells.</li>
+<li><strong>The road ahead at speed.</strong> Manhattan shifts the priority point up to 53 m ahead of a fast car. Concordia prepares cells along the next 6 seconds of its Roadster’s path.</li>
+<li><strong>Fast travel gets less detail.</strong> Manhattan holds back sidewalk furniture and people while the player crosses blocks quickly, then adds them on slowing down.</li>
+<li><strong>Limit the vehicle if loading falls behind.</strong> Concordia caps the car’s speed by the distance to the first unbuilt cell.</li>
+<li><strong>Drop work nobody needs.</strong> Abort requests after a jump and discard results for tiles that have left the radius.</li>
+</ol>
+<h3>Build in slices</h3>
+<p>Write each builder as a generator. It yields at safe points and the frame loop decides how long it may run. Yield <em>inside</em> large steps, because a budget is only checked between them.</p>
+<div class="codehead"><span class="note">JavaScript, tested in Node</span><button class="btn" type="button" data-copy="c-slice">Copy</button></div>
+<pre tabindex="0"><code id="c-slice">export class BuildQueue {
+  jobs = [];                       // { priority, steps, alive, done }
+  add(job) { this.jobs.push(job); }
+  run(budgetMs, now = () => performance.now()) {
+    const end = now() + budgetMs;
+    this.jobs = this.jobs.filter(job => job.alive() || (job.steps.return(), false));
+    this.jobs.sort((a, b) => a.priority() - b.priority());
+    while (this.jobs.length && now() < end) {
+      const job = this.jobs[0];
+      const step = job.steps.next();
+      if (step.done) { this.jobs.shift(); job.done(step.value); }
+    }
+  }
+}
+
+export function* buildTile(tile, makeLot) {
+  const out = [];                  // stays detached until every part is ready
+  try {
+    for (let i = 0; i < tile.lots.length; i++) {
+      out.push(makeLot(tile.lots[i]));
+      if (i % 8 === 7) yield;      // tune this so one step stays under 2 ms
+    }
+    return out;
+  } finally {
+    // Runs on success, error and cancel. Release scratch buffers here.
+  }
+}</code></pre>
+<p>Manhattan gives this work about 1.5 ms of a moving frame, up to about 4 ms when the player is still and frames arrive on time. Concordia uses a 3 ms slot for hidden prefetch and raises its limit after a jump. <span class="e o">Source</span></p>
+</section>
+
+<section id="detail">
+<h2>Detail and landmarks</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Building detail by distance"><table class="wide"><thead><tr><th scope="col">Distance</th><th scope="col">Draw</th><th scope="col">Keep the same</th></tr></thead><tbody>
+<tr><td>Skyline</td><td>One mesh or one box per block</td><td>Outline, average tone, share of lit windows</td></tr>
+<tr><td>Street end</td><td>Walls and roofs, windows in the shader</td><td>Floor lines and window rhythm</td></tr>
+<tr><td>Across the road</td><td>Reveals, cornices, balconies, shop bays</td><td>Which rooms are lit</td></tr>
+<tr><td>At the glass</td><td>Frames, handles, goods. Rooms drawn by ray in the shader</td><td>The same room from every window it has</td></tr>
+<tr><td>Inside</td><td>Real geometry</td><td>What was visible through the glass</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Choose style from causes.</strong> Manhattan maps landmark records to wall type, trim and age. Concordia uses district, age, use and lot shape.</li>
+<li><strong>Use one identity seed per home or shop.</strong> Every window, sign and lamp reads it at every distance.</li>
+<li><strong>Filter shader windows by pixel size.</strong> Fade each repeated pattern to its average once a pixel covers it. Otherwise distant towers sparkle.</li>
+<li><strong>Fit parts to the wall length.</strong> Choose a whole number of bays, then adjust the pier width. Never cut a window at a corner.</li>
+</ul>
+<h3>Rules for handmade places</h3>
+<ol>
+<li><strong>Claim the ground.</strong> Register an area and the building IDs it replaces. The generator reads this before it builds.</li>
+<li><strong>Claim every layer.</strong> Remove the matching far silhouette, trees, props, traffic and collision. Manhattan’s tile loader carries many special cases for lamps, cars and trees inside handmade areas.</li>
+<li><strong>Keep the same distance tiers.</strong> A landmark also needs a far version and a loading priority.</li>
+<li><strong>Reuse shared materials and light.</strong> A private shader makes the landmark look imported.</li>
+<li><strong>Prefer a rule when it helps ten places.</strong> Write by hand when recognition depends on that one place.</li>
+</ol>
+</section>
+
+<section id="light">
+<h2>Light it with maps</h2>
+<p>A shadow map covers the area near the camera. A few textures drawn from the city plan can light everything beyond it. They do not depend on which tiles have loaded.</p>
+<div class="tw" tabindex="0" role="region" aria-label="World-scale light maps"><table class="wide"><thead><tr><th scope="col">Map</th><th scope="col">Gives you</th><th scope="col">How it was done</th><th scope="col">Limit</th></tr></thead><tbody>
+<tr><td>Roof height</td><td>Long shadows at any sun angle, and how much sky a point sees</td><td>Manhattan: 2,816 × 8,192 at 2.8 m, 0.8 MB compressed. Mip levels widen the ray with distance</td><td>One height per point. Bridges and overhangs need another layer</td></tr>
+<tr><td>Fixed-sun shadow</td><td>Accurate far shadows for one time of day</td><td>Manhattan bakes 14:30 at the same grid, 2.1 MB</td><td>Blend to the height map when the sun moves</td></tr>
+<tr><td>Live sun map</td><td>Far shadows with a moving sun</td><td>Concordia redraws one unrolled city map per 0.2° of sun. GPU cost 0.5 to 0.8 ms on an RTX 3060</td><td>Low quality and phones do without it</td></tr>
+<tr><td>Reflected daylight</td><td>Warm or cool light bounced from sunlit walls</td><td>Manhattan bakes color at three heights on an 8.4 m grid, 4.6 MB</td><td>Belongs to one sun direction</td></tr>
+<tr><td>Street glow</td><td>Pools of lamp light across the night city</td><td>Manhattan adds every lamp into a 640 × 2,144 map at 10 m. One channel is power, the other is height</td><td>Soft light only. Add lamp glows and near lights on top</td></tr>
+<tr><td>Skyline reflection</td><td>Real buildings in the windows</td><td>March the reflected ray through the height map: 14 steps in Manhattan, up to 28 in Concordia</td><td>No trees, vehicles or people</td></tr>
+</tbody></table></div>
+<h3>Far shadows from a height map</h3>
+<p>Walk from the surface toward the sun. If the map is higher than the ray, the point is shaded. Steps grow with distance and a higher mip softens the edge.</p>
+<div class="codehead"><span class="note">GLSL ES 3.00, compiled in WebGL 2 and checked against a wall</span><button class="btn" type="button" data-copy="c-sun">Copy</button></div>
+<pre tabindex="0"><code id="c-sun">// heights: meters in .r, R16F, linear filtering, with mipmaps.
+// grid: xy = world origin, zw = 1 / world size. toSun is normalized, y up.
+float sunVisibility(sampler2D heights, vec4 grid, vec3 p, vec3 toSun) {
+  if (toSun.y &lt;= 0.0) return 0.0;
+  float dist = 4.0, visible = 1.0;
+  for (int i = 0; i &lt; 20; i++) {
+    vec3 q = p + toSun * dist;
+    vec2 uv = (q.xz - grid.xy) * grid.zw;
+    if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) break;
+    float top = textureLod(heights, uv, clamp(float(i) * 0.15 - 0.6, 0.0, 2.0)).r;
+    float soft = 0.8 + dist * 0.03;               // wider penumbra far away
+    visible = min(visible, 1.0 - smoothstep(-soft, soft, top - q.y));
+    if (visible &lt; 0.01) break;
+    dist = dist * 1.25 + 3.0;
+  }
+  return visible;
+}</code></pre>
+<p>Growing steps can jump over a thin tower. Keep the shadow map near the camera and use this beyond it, with a wide blend between them. For light, glass and exposure in close views, see the <a href="photorealism-blender-threejs.html#light">photorealism guide</a>.</p>
+</section>
+
+<section id="stalls">
+<h2>Prevent stalls</h2>
+<p>A world can average 60 fps and still freeze at every corner. Find which of these caused the long frame before you change anything.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Causes of stalls"><table class="wide"><thead><tr><th scope="col">Cause</th><th scope="col">How to see it</th><th scope="col">Fix</th></tr></thead><tbody>
+<tr><td>Shader linking</td><td>Program count rises in that frame</td><td>Compile ahead. Keep light count, fog and shadow state fixed</td></tr>
+<tr><td>Geometry build</td><td>Your own builder in the CPU profile</td><td>Slice it, use typed arrays, or move it to a worker</td></tr>
+<tr><td>GPU upload</td><td>Geometry or texture count rises</td><td>Upload a few megabytes per frame while the old version stays visible</td></tr>
+<tr><td>Garbage collection</td><td>A GC block after a build</td><td>Reuse buffers. Avoid one object per vertex or lot</td></tr>
+<tr><td>Image decoding</td><td>Decode on the main thread</td><td>Decode in a worker and pass an <code>ImageBitmap</code></td></tr>
+<tr><td>Another program</td><td>Long gap while your own timers read low</td><td>Repeat on an idle machine</td></tr>
+</tbody></table></div>
+<h3>Swap only when the new version is ready</h3>
+<p>Keep the old detail level on screen until the new one has geometry, textures and linked programs. Both projects do this.</p>
+<div class="codehead"><span class="note">Three.js, runs in r180</span><button class="btn" type="button" data-copy="c-swap">Copy</button></div>
+<pre tabindex="0"><code id="c-swap">// ticket.live is cleared when the tile leaves range or a newer swap starts.
+export async function swapWhenReady({ renderer, camera, scene, target, parent, oldLod, newLod, ticket }) {
+  const previous = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);        // same target as the real frame
+  let ready;
+  try { ready = renderer.compileAsync(newLod, camera, scene); }
+  finally { renderer.setRenderTarget(previous); }
+  await ready;
+  if (!ticket.live) return false;          // the caller disposes newLod
+  parent.add(newLod);
+  if (oldLod) parent.remove(oldLod);
+  return true;
+}</code></pre>
+<p><code>compileAsync</code> covers materials on the object you pass. Shadow and depth passes use other programs, so warm those too.</p>
+<h3>Record shader text and replay it</h3>
+<p>Compile calls usually need the finished material, which may not exist until its district loads. Manhattan removes that dependency. It ships a bank of shader source text recorded from earlier runs, tagged with the places that used it.</p>
+<ol>
+<li>During loading, it picks programs for the starting area and links them through <code>KHR_parallel_shader_compile</code>.</li>
+<li>When Three.js later asks for a program, a small patch hands over the finished one if both sources and the attribute binding match exactly.</li>
+<li>If nothing matches, normal compilation runs. A stale bank wastes time and does not break the picture.</li>
+</ol>
+<p>The main bank holds 1,197 programs built from 2,049 shader sources. Storing each distinct line once shrinks 78 million characters to 1.6 MB. <span class="e m">Measured</span> The recording must be repeated when Three.js, a shader or a quality setting changes.</p>
+</section>
+
+<section id="life">
+<h2>Traffic and people</h2>
+<h3>Traffic</h3>
+<ul>
+<li><strong>Use directed road links</strong> with width and turn limits. Manhattan’s guidance graph has 15,287.</li>
+<li><strong>Route backward from the destination.</strong> One Dijkstra pass, run in a worker, gives the best next link from everywhere. If the driver misses a turn, the answer is already there.</li>
+<li><strong>Add a turn cost.</strong> Otherwise routes zigzag through side streets for a few saved meters.</li>
+<li><strong>Keep a middle ring alive.</strong> If cars exist only where they are drawn, they appear at corners and vanish behind you.</li>
+<li><strong>Check vehicle length</strong> before a car enters a junction. It needs room to leave.</li>
+</ul>
+<div class="codehead"><span class="note">JavaScript, tested in Node</span><button class="btn" type="button" data-copy="c-route">Copy</button></div>
+<pre tabindex="0"><code id="c-route">// links: [{ from, to, meters }]. Returns the next link to take from each node.
+export function routesTo(goal, links) {
+  const incoming = new Map();
+  for (const l of links) (incoming.get(l.to) ?? incoming.set(l.to, []).get(l.to)).push(l);
+  const cost = new Map([[goal, 0]]), next = new Map(), open = [[0, goal]];
+  while (open.length) {
+    open.sort((a, b) => b[0] - a[0]);      // use a binary heap past a few thousand links
+    const [c, node] = open.pop();
+    if (c > cost.get(node)) continue;
+    for (const l of incoming.get(node) ?? []) {
+      const total = c + l.meters;
+      if (total < (cost.get(l.from) ?? Infinity)) {
+        cost.set(l.from, total); next.set(l.from, l); open.push([total, l.from]);
+      }
+    }
+  }
+  return { cost, next };
+}</code></pre>
+<p class="note">Turn costs need links as the search states, with node-to-node steps replaced by link-to-link steps.</p>
+<h3>People</h3>
+<div class="tw" tabindex="0" role="region" aria-label="Crowd methods"><table class="wide"><thead><tr><th scope="col">Problem</th><th scope="col">Method</th></tr></thead><tbody>
+<tr><td>Many bodies, few draws</td><td>Instanced figures. Store joint poses in a texture, one row per person, and read them in the vertex shader</td></tr>
+<tr><td>Robotic walking</td><td>Fit short loops from motion capture. Manhattan uses four styles from the 100STYLE dataset: neutral, rushed, hands in pockets and jogging</td></tr>
+<tr><td>Sliding feet</td><td>Advance the walk by distance covered. Match stride length to each body</td></tr>
+<tr><td>Clones</td><td>Separate seeds for body, clothes, hair, pace and errand</td></tr>
+<tr><td>Aimless crowds</td><td>Generate reasons: a stop, a bench, a shop door, a crossing, a friend</td></tr>
+<tr><td>People vanish nearby</td><td>Fade by distance with a hold time. Never remove someone in clear view</td></tr>
+</tbody></table></div>
+<p><strong>Derive background motion from the clock.</strong> In Concordia, trains and rotating cities take their position from absolute time. Tests can jump to any moment and get the same scene. Player-driven objects still need a normal simulation.</p>
+</section>
+
+<section id="play">
+<h2>Things to do</h2>
+<p>Scale earns a first visit. A clear next action earns the second minute.</p>
+<ul>
+<li><strong>Turn the map into verbs.</strong> Manhattan puts taxi shifts, bike deliveries, races, a tram ride and rowing in one Activities menu.</li>
+<li><strong>Start beside the first activity,</strong> with one prompt and one key.</li>
+<li><strong>Reuse the world systems.</strong> A taxi job needs roads, addresses, routing, doors and traffic. All of them already exist in the plan.</li>
+<li><strong>Vary the pace.</strong> Pair a timed job with something quiet. Concordia offers a guided family journey, train rides, gliders and free walking.</li>
+<li><strong>Link directly to places.</strong> A shared link should restore the view, time and mode. It also gives testers a repeatable pose.</li>
+<li><strong>Always offer a way back.</strong> Closing a menu or leaving a vehicle should never strand the player.</li>
+</ul>
+</section>
+
+<section id="agents">
+<h2>Work with coding agents</h2>
+<p>Agents make code cheap. Agreement between parts remains expensive. Put that agreement in files that a script can check.</p>
+<ul>
+<li><strong>Freeze the data contract first:</strong> units, axes, table columns, ID rules and who owns each layer. Agents can then work in parallel on renderer, traffic and props.</li>
+<li><strong>Finish one street, then extract rules.</strong> Ask which parts were true only there. Test the rules on a street nobody tuned.</li>
+<li><strong>Give each task one owner file,</strong> one test and one camera pose.</li>
+<li><strong>Save failing seeds and positions.</strong> They are the best regression tests a generated world can have.</li>
+<li><strong>Look at random places.</strong> Fixed views get polished while the rest of the city decays.</li>
+<li><strong>Compile and check offline.</strong> Local compute is cheaper than having an agent inspect every tile.</li>
+<li><strong>Record why an exception exists.</strong> Unexplained coordinates in a loader become impossible to remove.</li>
+</ul>
+</section>
+
+<section id="mistakes">
+<h2>Common mistakes</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Common mistakes"><table class="wide"><thead><tr><th scope="col">Mistake</th><th scope="col">What happens</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><td>Scaling before one street is good</td><td>45,000 copies of an unsolved problem</td><td>Finish a street, a corner and a skyline view first</td></tr>
+<tr><td>One random generator for the world</td><td>A small edit moves every building</td><td>One stream per cell and decision</td></tr>
+<tr><td>Same distance to load and unload</td><td>Tiles flicker and rebuild at an edge</td><td>Leave 10 to 20% later than you enter</td></tr>
+<tr><td>Checking a budget between huge steps</td><td>A 3 ms budget runs for 100 ms</td><td>Yield inside the step</td></tr>
+<tr><td>Distances from tile centers</td><td>A long street starts beside you and stays empty</td><td>Measure to the nearest edge</td></tr>
+<tr><td>Removing the old level first</td><td>Holes and flashes</td><td>Swap after compile and upload</td></tr>
+<tr><td>Dropping landmarks on the city</td><td>Trees through walls, two sets of doors</td><td>Reserve the ground in every layer</td></tr>
+<tr><td>World coordinates in vertex data</td><td>Jitter far from the origin. A 32-bit float steps by about 8 mm at 100 km</td><td>Store tile-local positions and place the tile</td></tr>
+<tr><td>Adding a real light per lamp</td><td>Slow shaders and relinking</td><td>Glow map, emissive lamps and a small fixed light pool</td></tr>
+<tr><td>Testing only in place</td><td>Stills look good, travel stutters</td><td>Record a fast drive with a cold cache</td></tr>
+<tr><td>Assuming open code means open data</td><td>A release you cannot ship</td><td>Track rights for every input</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="accept">
+<h2>Acceptance checklist</h2>
+<p>Your ticks stay in this browser. <button class="btn" id="reset" type="button">Clear</button></p>
+<ul class="check" id="checks">
+<li><label><input type="checkbox"><span>Two clean builds give the same hash.</span></label></li>
+<li><label><input type="checkbox"><span>Any cell built alone matches the full build.</span></label></li>
+<li><label><input type="checkbox"><span>Streets connect, doors have access, and nothing overlaps.</span></label></li>
+<li><label><input type="checkbox"><span>Twenty random street positions look as finished as the showcase street.</span></label></li>
+<li><label><input type="checkbox"><span>Rocking across a tile edge triggers no repeated builds.</span></label></li>
+<li><label><input type="checkbox"><span>A top-speed drive never reaches missing ground.</span></label></li>
+<li><label><input type="checkbox"><span>A jump across the map shows a stand-in at once and no holes later.</span></label></li>
+<li><label><input type="checkbox"><span>After a 30-minute tour, geometry, texture and memory counts level off.</span></label></li>
+<li><label><input type="checkbox"><span>A cold-cache run has its longest frame and cause recorded.</span></label></li>
+<li><label><input type="checkbox"><span>Far and near versions agree in outline, brightness and lit windows.</span></label></li>
+<li><label><input type="checkbox"><span>The first action is clear within ten seconds.</span></label></li>
+<li><label><input type="checkbox"><span>Every shipped data file has a source, date, license and credit.</span></label></li>
+</ul>
+</section>
+
+<section id="brief">
+<h2>Brief for a coding agent</h2>
+<div class="codehead"><p>Paste this into your project and fill in the brackets.</p><button class="btn" type="button" data-copy="c-brief">Copy brief</button></div>
+<pre class="brief" tabindex="0" id="c-brief">Build one finished street of [WORLD], designed to scale to [AREA].
+Reference: https://cheatsheets.davidveksler.com/building-browser-worlds.txt
+
+Source of truth: [survey data | seed and rules | rules around fixed places].
+Target: [FPS] at [RESOLUTION] on [GPU]. Top travel speed [M/S].
+
+1. Write the data contract first: units, axes, cell size, table columns, IDs and layer owners. Stop for review.
+2. Make every cell a pure function of seed and address, or a versioned tile. Use a separate random stream per decision.
+3. Write checks that run without a browser: overlap, access, connection, isolation, counts and a stable hash.
+4. Finish one street at eye level, across the road and from the air. Show me all three before scaling.
+5. Stream by distance to the nearest tile edge. Use separate enter and leave distances. Build in slices under [N] ms and cancel stale work.
+6. Keep the old detail level visible until the new one has compiled and uploaded.
+7. Handmade places must reserve their ground in every layer.
+8. Test random positions, a top-speed drive, a long jump and a cold shader cache.
+9. Record source, date, license and changes for each asset.
+
+Report measured, observed and not run separately. Do not claim a frame rate you did not measure.</pre>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p>Manhattan was read at commit <code>969d71b</code>, dated 2026-12-26. Its tile, building, program and line counts were recomputed from the repository files. Concordia numbers come from its own checks and published model statistics on the same day.</p>
+<ul>
+<li><a href="https://patch.gg/games/blendi/manhattan/source">Manhattan source</a>: MIT for original code and project art, with separate terms for data and third-party work</li>
+<li><a href="https://patch.gg/games/blendi/manhattan/source/files/docs/world-build.md">Manhattan world assembly</a>: build stages, checks and expected counts</li>
+<li><a href="https://patch.gg/games/blendi/manhattan/source/files/docs/city.md">Manhattan city data</a>: datasets, dates and rights</li>
+<li><a href="https://x.com/BlendiByl/status/2136870345030377703">Blendi’s announcement</a>: activities, and the statement that it was built with 6.3 Astra</li>
+<li><a href="https://concordia.davidveksler.com/about/">About Concordia</a>: model statistics, performance and simplifications</li>
+<li><a href="https://www.ianxmason.com/100style/">100STYLE</a>: motion capture dataset by Ian Mason, CC BY 4.0</li>
+<li><a href="https://threejs.org/docs/#WebGLRenderer">Three.js WebGLRenderer</a>: <code>compileAsync</code></li>
+<li><a href="https://registry.khronos.org/webgl/extensions/KHR_parallel_shader_compile/">KHR_parallel_shader_compile</a>: polling for finished links</li>
+</ul>
+<p>Related: <a href="photorealism-blender-threejs.html">Photorealism in Blender and Three.js</a>, <a href="ai-coding-agents-compared.html">AI coding agents compared</a>, <a href="agentic-ai.html">Agentic AI</a>, <a href="space-habitats-life-support.html">Space habitats and life support</a>.</p>
+</section>
+</main>
+</div>
+
+<footer><div class="wrap">
+<p>By <a href="https://davidveksler.com/?ref=cheatsheets">David Veksler</a></p>
+<p class="author-byline">This page was produced by a governed, multi-agent Claude Code pipeline with a git audit trail. <a href="how-its-built.html">How this collection is built</a> · <a href="https://github.com/DavidVeksler/CheatSheets">Source and git history</a></p>
+</div><nav class="cs-breadcrumb" data-site-breadcrumb aria-label="Breadcrumb" style="margin:1.25rem auto 0;max-width:72ch;text-align:center;font-size:.88em;line-height:1.6;">
+  <a href="./">Cheat sheets</a> <span aria-hidden="true">&rsaquo;</span> <a href="software-devops">Software &amp; DevOps cheat sheets</a> <span aria-hidden="true">&rsaquo;</span> <span aria-current="page">Building Open Worlds in the Browser: Field Guide</span>
+</nav>
+<script type="application/ld+json" data-site-breadcrumb-ld>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Cheat sheets","item":"https://cheatsheets.davidveksler.com/"},{"@type":"ListItem","position":2,"name":"Software & DevOps","item":"https://cheatsheets.davidveksler.com/software-devops"},{"@type":"ListItem","position":3,"name":"Building Open Worlds in the Browser: Field Guide"}]}</script>
+</footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),root=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const t=store.get('theme');if(t==='light'||t==='dark')root.dataset.theme=t;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('theme',root.dataset.theme);draw()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw());
+
+// Tile map. The same address functions as the listing above.
+function hash(seed,...parts){let h=(2166136261^seed)>>>0;for(const ch of parts.join('|'))h=Math.imul(h^ch.codePointAt(0),16777619);h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return(h^(h>>>16))>>>0}
+function stream(seed,x,z,d){let a=hash(seed,x,z,d);return()=>{a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const U=160,ENTER=[198,325,475],LEAVE=[220,358,560],cv=$('world'),cx=cv.getContext('2d'),SC=.57;
+let cam={x:80,z:80},live=new Map(),builds=0;
+function tile(i,j,seed){
+ const kind=stream(seed,i,j,'use')(),park=kind<.13,h=stream(seed,i,j,'heights'),tr=stream(seed,i,j,'trees'),lots=[],trees=[];
+ if(!park){const nx=2+Math.floor(h()*2),nz=3+Math.floor(h()*2),w=136/nx,d=136/nz;
+  for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){const m=2+h()*5;lots.push([12+a*w+m,12+b*d+m,w-2*m,d-2*m,h()])}}
+ for(let n=0;n<(park?34:14);n++){const a=tr(),b=tr();trees.push(park?[14+a*132,14+b*132]:n%2?[a*160,b<.5?7:153]:[b<.5?7:153,a*160])}
+ return{i,j,park,lots,trees,lod:-1}}
+const gap=(c)=>Math.hypot(Math.max(0,c.i*U-cam.x,cam.x-(c.i+1)*U),Math.max(0,c.j*U-cam.z,cam.z-(c.j+1)*U));
+function update(){
+ const seed=+$('seed').value|0,m=$('hyst').checked,out=m?LEAVE:ENTER,R=ENTER[2];
+ for(let i=Math.floor((cam.x-R)/U);i<=Math.floor((cam.x+R)/U);i++)for(let j=Math.floor((cam.z-R)/U);j<=Math.floor((cam.z+R)/U);j++){
+  const k=i+'_'+j;if(!live.has(k)&&gap({i,j})<=R){live.set(k,tile(i,j,seed));builds++}}
+ for(const[k,c]of live){const d=gap(c);if(d>out[2]){live.delete(k);continue}
+  let lod=2;for(let n=0;n<2;n++)if(d<=(c.lod>=0&&c.lod<=n?out[n]:ENTER[n])){lod=n;break}
+  if(lod!==c.lod){if(c.lod!==-1)builds++;c.lod=lod}}
+}
+function draw(){
+ const D=isDark(),W=cv.width,H=cv.height,P=D?{bg:'#121314',road:'#2c2f31',far:'#3b4043',b:['#8d959b','#a3a9ad','#b8aea0','#93867a'],park:'#24452f',tree:'#5fae78',ring:'#efb756',cam:'#ffffff'}:{bg:'#d3d6d8',road:'#f7f7f6',far:'#b7bcc0',b:['#7d868d','#949ba0','#a59a8b','#857769'],park:'#bcd9bf',tree:'#2f7a4b',ring:'#855000',cam:'#17191b'};
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle=P.bg;cx.fillRect(0,0,W,H);cx.setTransform(SC,0,0,SC,W/2-cam.x*SC,H/2-cam.z*SC);
+ for(const c of live.values()){const x=c.i*U,z=c.j*U;cx.fillStyle=P.road;cx.fillRect(x+1,z+1,U-2,U-2);
+  if(c.park){cx.fillStyle=P.park;cx.fillRect(x+11,z+11,138,138)}
+  else if(c.lod===2){cx.fillStyle=P.far;cx.fillRect(x+12,z+12,136,136)}
+  else for(const[a,b,w,d,h]of c.lots){cx.fillStyle=P.b[Math.floor(h*4)];cx.fillRect(x+a,z+b,w,d);if(c.lod===0){cx.strokeStyle=P.bg;cx.lineWidth=1.5;cx.strokeRect(x+a+w*.2,z+b+d*.2,w*.6,d*.6)}}
+  if(c.lod===0){cx.fillStyle=P.tree;for(const[a,b]of c.trees){cx.beginPath();cx.arc(x+a,z+b,4.2,0,7);cx.fill()}}}
+ cx.strokeStyle=P.ring;cx.lineWidth=2/SC;ENTER.forEach((r,n)=>{cx.setLineDash(n?[7,7]:[]);cx.beginPath();cx.arc(cam.x,cam.z,r,0,7);cx.stroke()});cx.setLineDash([]);
+ cx.fillStyle=P.cam;cx.beginPath();cx.arc(cam.x,cam.z,6,0,7);cx.fill()}
+function status(extra=''){const n=[0,0,0];for(const c of live.values())n[c.lod]++;$('wstat').textContent=`${live.size} tiles live: ${n[0]} with street life, ${n[1]} with buildings, ${n[2]} as mass. ${builds} builds so far. ${extra}`}
+const step=x=>{update();draw();status(x)};
+let drag=null;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,cam.x,cam.z];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const s=cv.width/cv.clientWidth/SC;cam.x=drag[2]-(e.clientX-drag[0])*s;cam.z=drag[3]-(e.clientY-drag[1])*s;step()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onkeydown=e=>{const m={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!m)return;e.preventDefault();cam.x+=m[0];cam.z+=m[1];step()};
+const again=()=>{live.clear();builds=0;step()};$('seed').oninput=again;$('hyst').onchange=again;
+$('jitter').onclick=()=>{cam.x=Math.floor(cam.x/U)*U+ENTER[0]%U;cam.z=Math.floor(cam.z/U)*U+80;update();const before=builds,x=cam.x;
+ for(let n=0;n<20;n++){cam.x=x+(n%2?-6:6);update()}cam.x=x;update();draw();status(`The last 20 sways caused ${builds-before} builds.`)};
+step();
+
+const calc=()=>{const v=id=>+$(id).value,u=v('t-u'),R=v('t-r'),d=v('t-d'),s=v('t-v'),kb=v('t-k'),b=v('t-b');
+ if(!(u>0&&R>0&&d>=0&&d<R&&s>=0&&kb>=0&&b>=0)){$('t-out').textContent='Enter positive values, with detail radius below load radius';return}
+ const n=1+4*R/u+Math.PI*R*R/u/u,rate=s*(2*R+u)/u/u,ms=rate*b/60;
+ $('t-out').innerHTML=`${n.toFixed(0)} live tiles<small>${(n*kb/1000).toFixed(2)} MB to fill the circle. ${s?`In motion: ${rate.toFixed(1)} new tiles and ${(rate*kb).toFixed(0)} KB per second. A tile has ${((R-d)/s).toFixed(1)} s to load before it needs full detail. Building costs ${ms.toFixed(2)} ms of every 60 fps frame.`:'Standing still, no new tiles.'}</small>`};
+$('tilecalc').oninput=calc;calc();
+document.querySelectorAll('[data-copy]').forEach(b=>{const label=b.textContent;b.onclick=async()=>{const el=$(b.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(el);b.textContent='Selected: press Ctrl+C'}setTimeout(()=>b.textContent=label,1800)}});
+const boxes=[...document.querySelectorAll('#checks input')],key='worlds-checks';
+const saved=(store.get(key)||'').split('');boxes.forEach((b,i)=>{b.checked=saved[i]==='1';b.onchange=save});
+function save(){store.set(key,boxes.map(b=>b.checked?1:0).join(''))}
+$('reset').onclick=()=>{boxes.forEach(b=>b.checked=false);save()};
+})();
+</script>
+</body>
+</html>
