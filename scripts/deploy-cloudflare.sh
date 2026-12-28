@@ -51,8 +51,9 @@ step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 ok() { printf '  \033[1;32mOK\033[0m   %s\n' "$*"; }
 die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 # The repo venv first: it has beautifulsoup4 for the catalog gate, and the Mac's
-# framework python3 can carry wrong-arch native packages.
-if [ -x .venv/bin/python ]; then PY="$PWD/.venv/bin/python"
+# framework python3 can carry wrong-arch native packages. It also goes first on PATH so
+# BUILD_CMD's python3 is the venv's (some gates need Python 3.12+; macOS ships 3.9).
+if [ -x .venv/bin/python ]; then PY="$PWD/.venv/bin/python"; export PATH="$PWD/.venv/bin:$PATH"
 else PY="$(command -v python3 || command -v python || true)"; fi
 PROMOTED=0
 on_exit() {
