@@ -50,242 +50,144 @@
   <script src="https://d3js.org/d3.v7.min.js">
   </script>
   <style>
-   html, body {
-            height: 100%;
-            overflow: hidden; /* Prevent body scrollbars when map is active */
+        :root {
+            --brand: #087990; --brand-dark: #0b5c6e;
+            --ink: #212529; --muted: #56606a;
+            --line: #dee2e6; --page: #f0f2f5; --surface: #fff;
         }
-        body {
-            display: flex;
-            flex-direction: column;
-            background-color: #f0f2f5;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* Bootstrap's font stack */
-        }
-        header {
-            background-color: #087990;
-            color: white;
-            padding: 0.75rem 1rem;
-            flex-shrink: 0;
-        }
-        header h1 {
-            margin: 0;
-            font-size: 1.25rem;
-        }
-        /* Main container for tabs and content */
-        .main-content-area {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden; /* Contain tab content */
-            padding: 1rem; /* Add some padding around tab area */
-            padding-bottom: 0;
-        }
-         /* Tab Styling */
-        .nav-tabs {
-            border-bottom: 1px solid #dee2e6;
-            flex-shrink: 0; /* Prevent tabs from shrinking */
-        }
-        .nav-tabs .nav-link {
-            color: #495057;
-            border-radius: 0.375rem 0.375rem 0 0;
-            padding: 0.75rem 1.25rem;
-            font-weight: 500;
-            background-color: #e9ecef; /* Lighter background for inactive tabs */
-            border-color: transparent; /* Cleaner look for inactive */
-        }
-        .nav-tabs .nav-link.active {
-            color: #087990;
-            background-color: #fff; /* Make active tab bg white */
-            border-color: #dee2e6 #dee2e6 #fff; /* Connect border */
-        }
-        .nav-tabs .nav-link:hover:not(.active) {
-            border-color: #e9ecef #e9ecef #dee2e6;
-            background-color: #f8f9fa; /* Slightly lighter hover */
-        }
-        .tab-content {
-            flex-grow: 1;
-            overflow: hidden; /* Important for child height */
-            background-color: #fff; /* White background for content */
-            border: 1px solid #dee2e6; /* Border around content */
-            border-top: none;
-            border-radius: 0 0 0.375rem 0.375rem;
-        }
-        .tab-pane {
-            height: 100%;
-            overflow: hidden; /* Children must handle own scrolling */
-            display: flex; /* Use flex for map layout */
-            flex-direction: column; /* Default for list view */
-        }
-        .tab-pane.active {
-            display: flex; /* Override Bootstrap's default block */
-        }
+        @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+        body { background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif; }
+        .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(0.75rem, 2vw, 1.5rem); }
 
-        /* --- List View Styling --- */
-        #list-view-pane { /* The container for the scrolling list */
-             overflow-y: auto;
-        }
-        #list-view { /* The inner content div */
-             padding: 1.5rem;
-        }
-        /* --- Category Navigation (List View) --- */
-        #category-nav {
-            display: flex;
-            flex-wrap: wrap; /* Allow wrapping on smaller screens */
-            gap: 0.5rem; /* Spacing between links */
-            padding: 0.75rem 1rem;
-            background-color: #f8f9fa; /* Light background */
-            border: 1px solid #dee2e6;
-            margin-bottom: 1.5rem; /* Space below nav */
-            border-radius: 0.375rem;
-        }
-        .category-link {
-            text-decoration: none;
-            padding: 0.35rem 0.75rem;
-            border-radius: 0.375rem;
-            font-size: 0.8rem;
-            font-weight: 500;
-            display: inline-flex; /* Align icon and text */
-            align-items: center;
-            gap: 0.3rem; /* Space between icon and text */
-            border: 1px solid transparent;
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-            color: #343a40; /* Default text color */
-            background-color: #e9ecef; /* Default background */
-            border-color: #dee2e6;
-        }
-        .category-link:hover {
-            background-color: #d3d9df;
-            border-color: #adb5bd;
-            color: #000;
-        }
-        .category-link i {
-            font-size: 0.9em;
-            vertical-align: middle; /* Adjusted for flex align */
-            line-height: 1; /* Ensure consistent height */
-        }
-        /* Add category-specific colors using border - safer for accessibility */
-        /* Map View uses background colors, Nav uses border */
-        .cat-color-labs { border-left: 4px solid #dc3545; }
-        .cat-color-academic { border-left: 4px solid #fd7e14; }
-        .cat-color-policy { border-left: 4px solid #ffc107; }
-        .cat-color-advocacy { border-left: 4px solid #20c997; }
-        .cat-color-info { border-left: 4px solid #0dcaf0; }
-        .cat-color-funding { border-left: 4px solid #198754; }
-        .cat-color-field { border-left: 4px solid #0d6efd; }
-        .cat-color-community { border-left: 4px solid #6f42c1; }
-        .cat-color-forecasting { border-left: 4px solid #d63384; }
-        .cat-color-inactive { border-left: 4px solid #6c757d; }
+        /* --- Header with view switch --- */
+        .page-header { background: var(--brand); color: #fff; }
+        .page-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem; }
+        .page-header h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem); text-wrap: balance; }
+        .page-header p { margin: 0.2rem 0 0; font-size: 0.875rem; }
+        .view-switch { display: flex; flex-wrap: nowrap; gap: 0.25rem; padding: 0.25rem; margin: 0; background: var(--brand-dark); border-radius: 0.5rem; }
+        .view-switch .nav-link { color: #fff; padding: 0.4rem 0.9rem; font-size: 0.9rem; font-weight: 500; white-space: nowrap; border-radius: 0.35rem; }
+        .view-switch .nav-link:hover { background: rgba(255,255,255,0.15); }
+        .view-switch .nav-link.active { background: #fff; color: var(--brand-dark); }
+        :focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+        .page-header :focus-visible { outline-color: #fff; box-shadow: none; }
 
+        main { padding-block: 1.25rem 2.5rem; }
 
-        #list-view h2 {
-            color: #087990;
-            border-bottom: 2px solid #e0f2f7;
-            padding-bottom: 0.5rem;
-            margin-top: 1.5rem;
-            margin-bottom: 1rem;
-            font-size: 1.5rem;
-            scroll-margin-top: 70px; /* Offset for fixed headers or nav */
-        }
-        #list-view h2:first-of-type {
-            margin-top: 0; /* No top margin for the very first header */
-        }
-        .importance-legend {
-            margin-bottom: 1.5rem;
-            padding: 1rem;
-            background-color: #e9ecef;
-            border-radius: 0.375rem;
-            border: 1px solid #dee2e6;
-        }
-         .importance-legend span { margin-right: 10px; white-space: nowrap; }
-         .importance-legend .badge { font-size: 0.8em; padding: 0.35em 0.6em; color: #fff; font-weight: bold; vertical-align: middle; }
+        /* --- List view: category rail + content --- */
+        #list-view { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+        .rail { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+        #category-nav { display: flex; flex-direction: column; gap: 0.15rem; }
+        .category-link { --cat: #6c757d; display: flex; align-items: center; gap: 0.55rem; padding: 0.42rem 0.65rem; border-left: 4px solid var(--cat); border-radius: 0.25rem; color: var(--ink); font-size: 0.875rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+        .category-link:hover { background: #e2e6ea; }
+        .category-link.current { background: var(--surface); color: var(--brand-dark); font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+        .category-link .count { margin-left: auto; color: var(--muted); font-size: 0.8rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+        .cat-color-labs { --cat: #dc3545; }
+        .cat-color-academic { --cat: #fd7e14; }
+        .cat-color-policy { --cat: #ffc107; }
+        .cat-color-advocacy { --cat: #20c997; }
+        .cat-color-info { --cat: #0dcaf0; }
+        .cat-color-funding { --cat: #198754; }
+        .cat-color-field { --cat: #0d6efd; }
+        .cat-color-community { --cat: #6f42c1; }
+        .cat-color-forecasting { --cat: #d63384; }
 
-         /* Card styles */
-        .card { margin-bottom: 1.5rem; border: none; box-shadow: 0 3px 7px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; height: 100%; transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); }
-        .card-body { display: flex; flex-direction: column; flex-grow: 1; padding: 1rem; } /* Standard padding */
-        .card-title { margin-bottom: 0; flex-grow: 1; min-width: 0; /* Allow shrinking */ display: flex; align-items: baseline; /* Align badge nicely */ flex-wrap: wrap; /* Allow wrapping if needed */ gap: 0 0.5rem; /* Horizontal gap for badge */ }
-        .card-title a { text-decoration: none; color: #0b5c6e; font-weight: 600; font-size: 1rem; /* Slightly smaller titles */ }
-        .card-title a:hover { text-decoration: underline; }
-        .card-text { margin-bottom: 0.75rem; font-size: 0.875rem; /* Smaller card text */ line-height: 1.6; color: #495057; }
-        .category-info { margin-bottom: 0.75rem; display: flex; align-items: center; }
-        .category-icon { font-size: 0.9rem; margin-right: 0.4rem; color: #6c757d; vertical-align: middle; flex-shrink: 0; line-height: 1; /* Consistency */ }
-        .category-text { font-size: 0.75rem; color: #6c757d; font-style: italic; vertical-align: middle; }
-        .importance-badge { font-size: 0.7em; padding: 0.3em 0.55em; vertical-align: baseline; color: #fff; font-weight: bold; border-radius: 0.375rem; line-height: 1; }
-        .imp-1 { background-color: #adb5bd; } .imp-2 { background-color: #5fa8d3; } .imp-3 { background-color: #1a9988; } .imp-4 { background-color: #f7b801; } .imp-5 { background-color: #f25c54; }
-        .inactive-card { opacity: 0.75; background-color: #e9ecef !important; }
-        .inactive-card .card-title a { color: #6c757d !important; }
-         /* AI Lab specific */
-        .title-logo-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 10px; }
-        .ai-lab-logo { max-height: 30px; max-width: 90px; margin-left: 10px; object-fit: contain; vertical-align: middle; flex-shrink: 0; }
-        .safety-links { margin-top: auto; padding-top: 0.5rem; border-top: 1px solid #eee; font-size: 0.75rem; line-height: 1.6; } /* Changed margin-top to auto */
-        .safety-links a { color: #555; text-decoration: none; margin-right: 10px; display: inline-block; white-space: nowrap; }
-        .safety-links a:hover { color: #087990; text-decoration: underline; }
-        .safety-links i { margin-right: 3px; vertical-align: middle; font-size: 0.9em; }
+        .importance-legend { margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; font-size: 0.8125rem; color: var(--muted); }
+        .importance-legend strong { color: var(--ink); }
+        .importance-legend .key { display: inline-flex; align-items: center; gap: 0.35rem; }
+        .importance-badge { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 0.3rem; font-size: 0.75rem; font-weight: 700; line-height: 1; border-radius: 0.35rem; color: #212529; flex-shrink: 0; }
+        .imp-1 { background: #ced4da; } .imp-2 { background: #8ec5e6; } .imp-3 { background: #0f766e; color: #fff; } .imp-4 { background: #f7b801; } .imp-5 { background: #f5766f; }
 
+        #list-view-content section { scroll-margin-top: 1rem; margin-bottom: 2.25rem; }
+        #list-view-content h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.9rem; padding-bottom: 0.45rem; border-bottom: 2px solid #cfe3e8; color: var(--brand-dark); font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); text-wrap: balance; }
+        #list-view-content h2 i { font-size: 0.9em; line-height: 1; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0.9rem; }
 
-        /* --- Map View Styling --- */
-        #map-view-pane { /* The container for map + controls */
-             flex-direction: row; /* Side-by-side */
-        }
-        #controls-container {
-            width: 280px; /* Fixed width for controls */
-            flex-shrink: 0;
-            padding: 1rem;
-            background-color: #e9ecef;
-            border-right: 1px solid #dee2e6;
-            overflow-y: auto;
-            height: 100%;
-        }
-        #map-container {
-            flex-grow: 1;
-            position: relative;
-            overflow: hidden;
-            height: 100%;
-            background-color: #ffffff;
-        }
-        #map-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: grab; }
+        /* --- Cards --- */
+        .org-card { display: flex; flex-direction: column; padding: 0.9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; min-width: 0; }
+        .org-card:hover { border-color: #9fb8bf; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .org-head { display: flex; align-items: flex-start; gap: 0.6rem; }
+        .org-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+        .org-head a { color: var(--brand-dark); text-decoration: none; }
+        .org-head a:hover { text-decoration: underline; }
+        .ai-lab-logo { height: 24px; max-width: 80px; object-fit: contain; flex-shrink: 0; }
+        .org-type { margin: 0.15rem 0 0.5rem; color: var(--muted); font-size: 0.78rem; }
+        .org-type i { margin-right: 0.3rem; }
+        .org-desc { margin: 0; font-size: 0.875rem; line-height: 1.55; color: #343a40; text-wrap: pretty; }
+        .safety-links { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: auto; padding-top: 0.6rem; font-size: 0.8rem; }
+        .safety-links a { color: var(--brand-dark); text-decoration: none; }
+        .safety-links a:hover { text-decoration: underline; }
+        .safety-links i { margin-right: 0.25rem; }
+        .inactive-card { background: #e9ecef; }
+        .inactive-card .org-head a { color: #495057; }
+
+        /* --- Map view --- */
+        #map-view { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.25rem; }
+        #controls-container { min-width: 0; }
+        #controls-container h2 { margin: 0 0 0.6rem; font-size: 1rem; }
+        .filter-actions { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
+        #filter-controls label { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+        #filter-controls .form-check-input { margin: 0; flex-shrink: 0; }
+        .legend-color-box { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; flex-shrink: 0; }
+        .legend-color-box i { line-height: 1; }
+        #filter-controls .count { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+        .map-hint { margin: 0.75rem 0 0; font-size: 0.8rem; color: var(--muted); }
+        #map-container { position: relative; height: clamp(440px, calc(100vh - 8rem), 900px); overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; }
+        #map-svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-x pan-y; }
         #map-svg:active { cursor: grabbing; }
+        .zoom-buttons { position: absolute; right: 0.75rem; bottom: 0.75rem; }
+        .zoom-buttons .btn { background: #fff; }
+        .zoom-buttons .btn:hover { background: #e9ecef; color: #212529; }
 
-        /* D3 Node Styling */
-        .node circle { stroke: rgba(0,0,0,0.2); stroke-width: 0.5px; transition: transform 0.1s ease-out, stroke 0.1s ease-out; }
-        .node:hover circle { stroke: #333; stroke-width: 1px; }
-        .node { filter: url(#drop-shadow); transition: filter 0.2s ease-out; } /* Smooth filter change */
-        .node text.node-label { font-size: 9px; fill: #333; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,0.7); stroke-width: 2.5px; stroke-linecap: butt; stroke-linejoin: miter; }
-        .node text.node-icon { font-family: 'bootstrap-icons'; font-size: 12px; fill: rgba(0, 0, 0, 0.5); text-shadow: 0px 0px 2px rgba(255, 255, 255, 0.7); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-        .node.selected { filter: url(#drop-shadow-selected); }
-        .node.selected circle { stroke: #087990; stroke-width: 2px; }
-        .node.selected text.node-label { font-weight: bold; fill: #000; stroke: rgba(255,255,255,0.8); }
-        .node.selected text.node-icon { fill: rgba(0, 0, 0, 0.7); }
+        .node { cursor: pointer; }
+        .node circle { stroke: rgba(0,0,0,0.25); stroke-width: 1px; }
+        .node:hover circle { stroke: #212529; stroke-width: 1.5px; }
+        .node.selected circle { stroke: #212529; stroke-width: 3px; }
+        .node-icon { font-family: 'bootstrap-icons'; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+        .node-label, .cluster-label { text-anchor: middle; pointer-events: none; }
+        .node-label { dominant-baseline: central; font-weight: 600; }
+        .cluster-label { font-size: 14px; font-weight: 700; fill: #343a40; }
 
-        /* Tooltip Styling */
-        #tooltip { position: absolute; background-color: rgba(0, 0, 0, 0.85); color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: normal; /* Allow wrap */ z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.2); max-width: 250px; /* Limit width */ }
-        #tooltip strong { display: block; margin-bottom: 3px; font-weight: 600; }
-        #tooltip .tooltip-details { font-size: 0.75rem; opacity: 0.9; margin-bottom: 4px; }
-        #tooltip .tooltip-desc { font-size: 0.75rem; opacity: 0.8; font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; /* Truncate description */ }
+        #tooltip { position: fixed; z-index: 10; max-width: 260px; padding: 0.5rem 0.75rem; background: rgba(0,0,0,0.88); color: #fff; border-radius: 0.3rem; font-size: 0.8rem; pointer-events: none; opacity: 0; }
+        #tooltip strong { display: block; font-size: 0.875rem; }
+        #tooltip .tooltip-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-        /* Info Panel Styling (Sidebar) */
-        #controls-container h5 { font-size: 1rem; margin-bottom: 0.75rem; color: #343a40; padding-top: 0.5rem; }
-        #controls-container hr { margin: 1rem 0;} /* Consistent spacing */
-        #info-panel { padding: 1rem; background-color: #fff; border-radius: 0.375rem; border: 1px solid #dee2e6; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: none; /* Hidden by default */ margin-top: 0; /* Remove top margin here */ }
-        #info-panel h5 { font-size: 1.1rem; color: #087990; margin-bottom: 0.75rem; margin-top: 0; }
-        #info-panel p { font-size: 0.85rem; margin-bottom: 0.5rem; }
-        #info-panel .badge { vertical-align: baseline; margin-left: 5px; }
-        #info-panel a.external-link { font-size: 0.85rem; word-break: break-all; }
-        #info-panel #info-safety-links { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid #eee; }
-        #info-panel #info-safety-links h6 { font-size: 0.85rem; margin-bottom: 0.3rem; color: #555; }
-        #info-panel #info-safety-links a { display: block; margin-bottom: 0.2rem; font-size: 0.8rem; color: #0b5c6e; }
-         #info-panel #info-safety-links a:hover { text-decoration: underline; }
-        #info-panel #info-safety-links i { font-size: 0.9em; margin-right: 4px; color: #6c757d; }
+        #info-panel { position: absolute; top: 0.75rem; right: 0.75rem; width: min(320px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow-y: auto; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 0.5rem; box-shadow: 0 4px 16px rgba(0,0,0,0.18); font-size: 0.875rem; }
+        #info-panel.at-left { right: auto; left: 0.75rem; }
+        #info-panel h3 { margin: 0 2rem 0.3rem 0; font-size: 1.05rem; color: var(--brand-dark); }
+        #info-panel .btn-close { position: absolute; top: 0.9rem; right: 0.9rem; font-size: 0.75rem; }
+        #info-panel p { margin-bottom: 0.6rem; }
+        #info-panel a { color: var(--brand-dark); }
 
-        /* Filter & Legend Styling */
-        #filter-controls .form-check { margin-bottom: 0.3rem; }
-        #filter-controls .form-check-label { font-size: 0.85rem; }
-        #legend .legend-item { display: flex; align-items: center; margin-bottom: 0.25rem; font-size: 0.85rem; }
-        .legend-color-box { width: 15px; height: 15px; margin-right: 8px; border: 1px solid #ccc; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; }
-        .legend-color-box i { font-size: 10px; color: rgba(0, 0, 0, 0.6); text-shadow: 0px 0px 1px rgba(255, 255, 255, 0.5); }
-        .legend-item span:last-child { margin-left: 5px; }
+        /* --- Footer --- */
+        footer { border-top: 1px solid var(--line); padding-top: 1.5rem; font-size: 0.875rem; }
 
-        /* Loading Spinner */
-        .spinner-container { padding: 3rem; text-align: center; }
+        /* --- Tablet and phone: rail and filters become one scrolling row --- */
+        @media (max-width: 899.98px) {
+            #list-view, #map-view { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+            .rail { z-index: 5; top: 0; max-height: none; overflow: visible; margin-inline: calc(-1 * clamp(0.75rem, 2vw, 1.5rem)); background: var(--page); border-bottom: 1px solid var(--line); }
+            #category-nav, #filter-controls { flex-direction: row; overflow-x: auto; scrollbar-width: thin; }
+            #category-nav { gap: 0.4rem; padding: 0.6rem clamp(0.75rem, 2vw, 1.5rem); }
+            .category-link { flex-shrink: 0; min-height: 40px; background: var(--surface); }
+            .category-link.current { background: var(--brand-dark); color: #fff; }
+            .category-link.current .count { color: #fff; }
+            #list-view-content section { scroll-margin-top: 5rem; }
+            #filter-controls { display: flex; gap: 0.4rem; padding-bottom: 0.4rem; }
+            #filter-controls label { flex-shrink: 0; min-height: 40px; padding: 0.3rem 0.65rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.35rem; }
+            .map-hint { margin-top: 0.4rem; }
+            #map-container { height: clamp(420px, 75vh, 700px); }
+            #info-panel { top: auto; bottom: 0.75rem; max-height: 48%; }
+            #info-panel.at-top { top: 0.75rem; bottom: auto; }
+        }
+        @media (max-width: 575.98px) {
+            .view-switch { width: 100%; }
+            .view-switch .nav-item { flex: 1; }
+            .view-switch .nav-link { width: 100%; }
+        }
+        @media print {
+            .rail, .view-switch, #map-view-pane, footer { display: none; }
+            #list-view { display: block; }
+            .org-card { break-inside: avoid; }
+        }
   </style>
   <meta content="https://cheatsheets.davidveksler.com/images/aisafety.png" property="og:image"/>
   <meta content="https://cheatsheets.davidveksler.com/images/aisafety.png" name="twitter:image"/>
@@ -310,240 +212,78 @@
 </script>
 </head>
  <body>
-  <header>
-   <h1>
-    <i class="bi bi-shield-check">
-    </i>
-    Interactive AI Safety Ecosystem Hub
-   </h1>
-  </header>
-  <div class="main-content-area">
-   <!-- Tab Navigation -->
-   <ul class="nav nav-tabs" id="viewTab" role="tablist">
-    <li class="nav-item" role="presentation">
-     <button aria-controls="list-view-pane" aria-selected="true" class="nav-link active" data-bs-target="#list-view-pane" data-bs-toggle="tab" id="list-tab" role="tab" type="button">
-      <i class="bi bi-list-ul">
-      </i>
-      List View
-     </button>
-    </li>
-    <li class="nav-item" role="presentation">
-     <button aria-controls="map-view-pane" aria-selected="false" class="nav-link" data-bs-target="#map-view-pane" data-bs-toggle="tab" id="map-tab" role="tab" type="button">
-      <i class="bi bi-diagram-3">
-      </i>
-      Map View
-     </button>
-    </li>
-   </ul>
-   <!-- Tab Content -->
-   <div class="tab-content" id="viewTabContent">
-    <!-- List View Pane -->
-    <div aria-labelledby="list-tab" class="tab-pane fade show active" id="list-view-pane" role="tabpanel" tabindex="0">
-     <div id="list-view">
-      <!-- Category Navigation -->
-      <nav id="category-nav">
-       <a class="category-link cat-color-labs" href="#list-ai-lab" title="Jump to the Major AI Labs section">
-        <i class="bi bi-robot">
-        </i>
-        AI Labs
-       </a>
-       <a class="category-link cat-color-academic" href="#list-academic-research" title="Jump to the Academic &amp; Independent Research Groups section">
-        <i class="bi bi-mortarboard-fill">
-        </i>
-        Academic/Research
-       </a>
-       <a class="category-link cat-color-policy" href="#list-policy-gov" title="Jump to the Policy, Governance &amp; Strategy Organizations section">
-        <i class="bi bi-building-gear">
-        </i>
-        Policy/Gov
-       </a>
-       <a class="category-link cat-color-advocacy" href="#list-advocacy" title="Jump to the Advocacy &amp; Public Awareness Groups section">
-        <i class="bi bi-megaphone-fill">
-        </i>
-        Advocacy
-       </a>
-       <a class="category-link cat-color-info" href="#list-info-media" title="Jump to the Information Hubs, Media &amp; Foundational Resources section">
-        <i class="bi bi-broadcast-pin">
-        </i>
-        Info/Media
-       </a>
-       <a class="category-link cat-color-funding" href="#list-funding" title="Jump to the Funding &amp; Philanthropy section">
-        <i class="bi bi-cash-stack">
-        </i>
-        Funding
-       </a>
-       <a class="category-link cat-color-field" href="#list-field-building" title="Jump to the Field Building, Education &amp; Career Support section">
-        <i class="bi bi-person-workspace">
-        </i>
-        Field Building
-       </a>
-       <a class="category-link cat-color-community" href="#list-community-infra" title="Jump to the Community Infrastructure &amp; Research Support section">
-        <i class="bi bi-diagram-3-fill">
-        </i>
-        Community/Infra
-       </a>
-       <a class="category-link cat-color-forecasting" href="#list-forecasting" title="Jump to the Forecasting section">
-        <i class="bi bi-graph-up-arrow">
-        </i>
-        Forecasting
-       </a>
-       <a class="category-link cat-color-inactive" href="#list-inactive" title="Jump to the Inactive / Defunct Resources section">
-        <i class="bi bi-slash-circle-fill">
-        </i>
-        Inactive
-       </a>
-      </nav>
-      <!-- Legend for List View -->
-      <div class="importance-legend">
-       <strong>
-        Importance Score Legend (Subjective Ecosystem Impact):
-       </strong>
-       <br class="d-sm-none"/>
-       <!-- Break on small screens -->
-       <span class="badge imp-5">
-        5=Essential/Major Player
-       </span>
-       <span class="badge imp-4">
-        4=Highly Influential/Key Resource
-       </span>
-       <span class="badge imp-3">
-        3=Significant Contributor
-       </span>
-       <span class="badge imp-2">
-        2=Relevant/Niche
-       </span>
-       <span class="badge imp-1">
-        1=Supplementary/Inactive/Niche
-       </span>
-       <br/>
-       <small class="text-muted d-block mt-1">
-        Score reflects perceived impact/centrality within the broader AI Safety ecosystem.
-       </small>
-      </div>
-      <div id="list-view-content">
-       <div class="spinner-container">
-        <div class="spinner-border text-primary" role="status">
-         <span class="visually-hidden">
-          Loading...
-         </span>
-        </div>
-        <p class="mt-2">
-         Loading Resources...
-        </p>
-       </div>
-      </div>
-     </div>
+  <header class="page-header">
+   <div class="wrap">
+    <div>
+     <h1><i class="bi bi-shield-check" aria-hidden="true"></i> Interactive AI Safety Ecosystem Hub</h1>
+     <p>Labs, research groups, policy organizations, funders and resources, scored by influence.</p>
     </div>
-    <!-- Map View Pane -->
-    <div aria-labelledby="map-tab" class="tab-pane fade" id="map-view-pane" role="tabpanel" tabindex="0">
-     <div id="controls-container">
-      <h5>
-       <i class="bi bi-filter">
-       </i>
-       Filter by Category
-      </h5>
-      <div id="filter-controls">
-       <!-- Populated by JS -->
-      </div>
-      <hr/>
-      <h5>
-       <i class="bi bi-palette">
-       </i>
-       Legend
-      </h5>
-      <div id="legend">
-       <!-- Populated by JS -->
-      </div>
-      <hr/>
-      <div id="info-panel">
-       <!-- Populated on click -->
-       <h5 id="info-name">
-        Select a Node
-       </h5>
-       <p>
-        <strong>
-         Category:
-        </strong>
-        <span id="info-category">
-        </span>
-       </p>
-       <p>
-        <strong>
-         Importance:
-        </strong>
-        <span id="info-importance">
-        </span>
-       </p>
-       <p>
-        <strong>
-         Description:
-        </strong>
-        <span id="info-description">
-         ...
-        </span>
-       </p>
-       <p>
-        <a class="external-link" href="#" id="info-link" target="_blank">
-         Visit Website
-         <i class="bi bi-box-arrow-up-right small">
-         </i>
-        </a>
-       </p>
-       <div id="info-safety-links">
-        <!-- AI Lab Safety Links added here -->
-       </div>
-      </div>
-      <hr/>
-      <small class="text-muted">
-       Hover for details. Click nodes for sidebar info. Zoom/Pan the map. Use filters.
-      </small>
+    <ul class="nav view-switch" id="viewTab" role="tablist">
+     <li class="nav-item" role="presentation">
+      <button aria-controls="list-view-pane" aria-selected="true" class="nav-link active" data-bs-target="#list-view-pane" data-bs-toggle="tab" id="list-tab" role="tab" type="button"><i class="bi bi-list-ul" aria-hidden="true"></i> List View</button>
+     </li>
+     <li class="nav-item" role="presentation">
+      <button aria-controls="map-view-pane" aria-selected="false" class="nav-link" data-bs-target="#map-view-pane" data-bs-toggle="tab" id="map-tab" role="tab" type="button"><i class="bi bi-diagram-3" aria-hidden="true"></i> Map View</button>
+     </li>
+    </ul>
+   </div>
+  </header>
+  <main class="wrap tab-content" id="viewTabContent">
+   <!-- List View -->
+   <div aria-labelledby="list-tab" class="tab-pane show active" id="list-view-pane" role="tabpanel">
+    <div id="list-view">
+     <div class="rail">
+      <nav id="category-nav" aria-label="Categories">
+       <a class="category-link cat-color-labs" href="#list-ai-lab" title="Jump to the Major AI Labs section"><i class="bi bi-robot" aria-hidden="true"></i> AI Labs</a>
+       <a class="category-link cat-color-academic" href="#list-academic-research" title="Jump to the Academic &amp; Independent Research Groups section"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i> Academic/Research</a>
+       <a class="category-link cat-color-policy" href="#list-policy-gov" title="Jump to the Policy, Governance &amp; Strategy Organizations section"><i class="bi bi-building-gear" aria-hidden="true"></i> Policy/Gov</a>
+       <a class="category-link cat-color-advocacy" href="#list-advocacy" title="Jump to the Advocacy &amp; Public Awareness Groups section"><i class="bi bi-megaphone-fill" aria-hidden="true"></i> Advocacy</a>
+       <a class="category-link cat-color-info" href="#list-info-media" title="Jump to the Information Hubs, Media &amp; Foundational Resources section"><i class="bi bi-broadcast-pin" aria-hidden="true"></i> Info/Media</a>
+       <a class="category-link cat-color-funding" href="#list-funding" title="Jump to the Funding &amp; Philanthropy section"><i class="bi bi-cash-stack" aria-hidden="true"></i> Funding</a>
+       <a class="category-link cat-color-field" href="#list-field-building" title="Jump to the Field Building, Education &amp; Career Support section"><i class="bi bi-person-workspace" aria-hidden="true"></i> Field Building</a>
+       <a class="category-link cat-color-community" href="#list-community-infra" title="Jump to the Community Infrastructure &amp; Research Support section"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i> Community/Infra</a>
+       <a class="category-link cat-color-forecasting" href="#list-forecasting" title="Jump to the Forecasting section"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Forecasting</a>
+       <a class="category-link cat-color-inactive" href="#list-inactive" title="Jump to the Inactive / Defunct Resources section"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i> Inactive</a>
+      </nav>
      </div>
-     <div id="map-container">
-      <svg id="map-svg">
-       <defs>
-        <!-- Drop Shadow Filters -->
-        <filter height="200%" id="drop-shadow" width="200%" x="-50%" y="-50%">
-         <fegaussianblur in="SourceAlpha" result="blur" stddeviation="2">
-         </fegaussianblur>
-         <feoffset dx="2" dy="2" in="blur" result="offsetBlur">
-         </feoffset>
-         <feflood flood-color="#333" flood-opacity="0.4" result="offsetColor">
-         </feflood>
-         <fecomposite in="offsetColor" in2="offsetBlur" operator="in" result="offsetBlurColored">
-         </fecomposite>
-         <femerge>
-          <femergenode in="offsetBlurColored">
-          </femergenode>
-          <femergenode in="SourceGraphic">
-          </femergenode>
-         </femerge>
-        </filter>
-        <filter height="200%" id="drop-shadow-selected" width="200%" x="-50%" y="-50%">
-         <fegaussianblur in="SourceAlpha" result="blur" stddeviation="3">
-         </fegaussianblur>
-         <feoffset dx="3" dy="3" in="blur" result="offsetBlur">
-         </feoffset>
-         <feflood flood-color="#000" flood-opacity="0.5" result="offsetColor">
-         </feflood>
-         <fecomposite in="offsetColor" in2="offsetBlur" operator="in" result="offsetBlurColored">
-         </fecomposite>
-         <femerge>
-          <femergenode in="offsetBlurColored">
-          </femergenode>
-          <femergenode in="SourceGraphic">
-          </femergenode>
-         </femerge>
-        </filter>
-        <!-- Radial Gradients added by JS -->
-       </defs>
-      </svg>
-      <div id="tooltip">
+     <div>
+      <div class="importance-legend">
+       <strong>Importance (subjective):</strong>
+       <span class="key"><span class="importance-badge imp-5">5</span> Essential</span>
+       <span class="key"><span class="importance-badge imp-4">4</span> Highly influential</span>
+       <span class="key"><span class="importance-badge imp-3">3</span> Significant</span>
+       <span class="key"><span class="importance-badge imp-2">2</span> Relevant or niche</span>
+       <span class="key"><span class="importance-badge imp-1">1</span> Supplementary or inactive</span>
       </div>
-      <!-- Tooltip Div -->
+      <div id="list-view-content"></div>
      </div>
     </div>
    </div>
-  </div>
+   <!-- Map View -->
+   <div aria-labelledby="map-tab" class="tab-pane" id="map-view-pane" role="tabpanel">
+    <div id="map-view">
+     <div id="controls-container">
+      <h2>Categories</h2>
+      <div class="filter-actions">
+       <button class="btn btn-sm btn-outline-secondary" id="filter-all" type="button">Show all</button>
+       <button class="btn btn-sm btn-outline-secondary" id="filter-none" type="button">Clear</button>
+      </div>
+      <div id="filter-controls"></div>
+      <p class="map-hint">Bigger circles matter more. Select one for details. Names appear as you zoom in: use the buttons, pinch, or Ctrl/⌘ + scroll. Drag to pan (two fingers on touch).</p>
+     </div>
+     <div id="map-container">
+      <svg id="map-svg" role="img" aria-label="Bubble map of AI safety organizations grouped by category. The List View has the same entries as text."></svg>
+      <div class="btn-group zoom-buttons" role="group" aria-label="Map zoom">
+       <button class="btn btn-outline-secondary" id="zoom-in" type="button" aria-label="Zoom in"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+       <button class="btn btn-outline-secondary" id="zoom-out" type="button" aria-label="Zoom out"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+       <button class="btn btn-outline-secondary" id="zoom-fit" type="button" aria-label="Fit map to view"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></button>
+      </div>
+      <div id="info-panel" aria-live="polite" hidden></div>
+     </div>
+    </div>
+    <div id="tooltip" aria-hidden="true"></div>
+   </div>
+  </main>
   <!-- Bootstrap JS Bundle -->
   <script crossorigin="anonymous" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer>
   </script>
@@ -552,618 +292,300 @@
   </script>
   <!-- Main Application Logic -->
   <script>
-   // --- Icon Mapping ---
-    const categoryIcons = {
-        "AI Lab": "bi-robot",
-        "Academic/Research": "bi-mortarboard-fill",
-        "Policy/Gov": "bi-building-gear",
-        "Advocacy": "bi-megaphone-fill",
-        "Info/Media": "bi-broadcast-pin",
-        "Funding": "bi-cash-stack",
-        "Field Building": "bi-person-workspace",
-        "Community/Infra": "bi-diagram-3-fill",
-        "Forecasting": "bi-graph-up-arrow",
-        "Inactive": "bi-slash-circle-fill"
-    };
+    // key = category value in safety_data.js; glyph = Bootstrap Icons 1.13.1 codepoint (for SVG text)
+    const CATEGORIES = [
+        { key: "AI Lab",            title: "Major AI Labs",                                     icon: "bi-robot",             glyph: "\uf6b1", color: "#dc3545" },
+        { key: "Academic/Research", title: "Academic & Independent Research Groups",            icon: "bi-mortarboard-fill",  glyph: "\uf6fd", color: "#fd7e14" },
+        { key: "Policy/Gov",        title: "Policy, Governance & Strategy Organizations",       icon: "bi-building-gear",     glyph: "\uf877", color: "#ffc107" },
+        { key: "Advocacy",          title: "Advocacy & Public Awareness Groups",                icon: "bi-megaphone-fill",    glyph: "\uf483", color: "#20c997" },
+        { key: "Info/Media",        title: "Information Hubs, Media & Foundational Resources",  icon: "bi-broadcast-pin",     glyph: "\uf1d5", color: "#0dcaf0" },
+        { key: "Funding",           title: "Funding & Philanthropy",                            icon: "bi-cash-stack",        glyph: "\uf246", color: "#198754" },
+        { key: "Field Building",    title: "Field Building, Education & Career Support",        icon: "bi-person-workspace",  glyph: "\uf67a", color: "#0d6efd" },
+        { key: "Community/Infra",   title: "Community Infrastructure & Research Support",       icon: "bi-diagram-3-fill",    glyph: "\uf2ed", color: "#6f42c1" },
+        { key: "Forecasting",       title: "Forecasting",                                       icon: "bi-graph-up-arrow",    glyph: "\uf673", color: "#d63384" },
+        { key: "Inactive",          title: "Inactive / Defunct Resources",                      icon: "bi-slash-circle-fill", glyph: "\uf566", color: "#6c757d" }
+    ];
+    const DARK_ICON = new Set(["Academic/Research", "Policy/Gov", "Advocacy", "Info/Media"]);
+    const iconColor = key => DARK_ICON.has(key) ? "#212529" : "#fff";
+    const categoryByKey = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
+    const sectionId = key => `list-${key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-    // --- Process Data from data.js ---
-    // Check if raw data loaded, otherwise use an empty array to avoid errors
-    const aiSafetyData = (typeof rawAiSafetyData !== 'undefined' ? rawAiSafetyData : []).map(node => ({
-        ...node,
-        // Ensure icon exists, default if not
-        icon: categoryIcons[node.category] || 'bi-question-circle',
-        // Create a unique ID for the card element in the list view
-        cardId: `card-${node.id.replace(/[^a-zA-Z0-9]/g, '-')}`, // Basic slugify
-        // Ensure importance is a number, default to a mid-value if invalid/missing
-        importance: (typeof node.importance === 'number' && node.importance >= 1 && node.importance <= 5) ? node.importance : 3,
-        // Ensure subCategoryIcon and subCategoryText are present, even if null/undefined initially
-        subCategoryIcon: node.subCategoryIcon || null,
-        subCategoryText: node.subCategoryText || null
+    const aiSafetyData = (typeof rawAiSafetyData !== 'undefined' ? rawAiSafetyData : []).map(item => ({
+        ...item,
+        importance: item.importance >= 1 && item.importance <= 5 ? item.importance : 3
     }));
 
+    const safetyLinks = item => (item.safetyLinks || []).length ? `
+        <div class="safety-links">${item.safetyLinks.map(link => `
+            <a href="${link.url}" target="_blank" rel="noopener" title="${link.title || link.text}"><i class="${link.icon || 'bi-link-45deg'}" aria-hidden="true"></i>${link.text}</a>`).join('')}
+        </div>` : '';
 
-    // --- Global Variables & Constants ---
-    const categoryOrder = ["AI Lab", "Academic/Research", "Policy/Gov", "Advocacy", "Info/Media", "Funding", "Field Building", "Community/Infra", "Forecasting", "Inactive"];
-    const categoryColors = {
-        "AI Lab": "#dc3545",
-        "Academic/Research": "#fd7e14",
-        "Policy/Gov": "#ffc107",
-        "Advocacy": "#20c997",
-        "Info/Media": "#0dcaf0",
-        "Funding": "#198754",
-        "Field Building": "#0d6efd",
-        "Community/Infra": "#6f42c1",
-        "Forecasting": "#d63384",
-        "Inactive": "#6c757d"
-    };
-    let mapRendered = false; // Flag to track if map has been initially rendered
-    let categoryCenters = {}; // To store cluster center coordinates
+    const badge = n => `<span class="importance-badge imp-${n}" title="Importance: ${n} of 5">${n}</span>`;
 
-
-    // --- Core Rendering Functions ---
-
+    // --- List view ---
     function renderListView(data) {
         const container = document.getElementById('list-view-content');
-        if (!container) { console.error("List view container not found"); return; }
-        container.innerHTML = ''; // Clear previous content/spinner
-
-        // Check if data is empty after processing
-        if (!data || data.length === 0) {
-             if (typeof rawAiSafetyData === 'undefined') {
-                  container.innerHTML = '<p class="text-danger text-center">Error: Could not load data from data.js.</p>';
-             } else {
-                  container.innerHTML = '<p class="text-muted text-center">No AI Safety data to display.</p>';
-             }
-             return; // Stop execution if no data
+        if (!data.length) {
+            container.innerHTML = '<p class="text-danger">Could not load the directory data.</p>';
+            return;
         }
-
-        categoryOrder.forEach(category => {
-            const categoryData = data.filter(item => item.category === category);
-            if (categoryData.length === 0) return;
-
-            const section = document.createElement('section');
-            // Generate ID matching the navigation hrefs (e.g., list-ai-lab)
-            section.id = `list-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-            const header = document.createElement('h2');
-            header.className = 'mb-4';
-            // Use the main category icon for the list view header as well
-            header.innerHTML = `<i class="${categoryIcons[category] || 'bi-question-circle'} category-icon"></i> ${category}`;
-            section.appendChild(header);
-
-            const row = document.createElement('div');
-            row.className = 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4'; // Adjusted grid for potentially more columns on XL
-            section.appendChild(row);
-
-            // Sort items within the category by importance (descending, so 5 is higher) then name
-            categoryData.sort((a, b) => {
-                if (a.importance !== b.importance) {
-                    // Higher importance number should come first
-                    return b.importance - a.importance;
-                }
-                return a.name.localeCompare(b.name); // Then alphabetically
-            });
-
-
-            categoryData.forEach(item => {
-                const col = document.createElement('div');
-                col.className = 'col d-flex align-items-stretch'; // Make columns align items and stretch card
-
-                const isLab = item.category === "AI Lab";
-                const isInactive = item.category === "Inactive";
-
-                let safetyLinksHTML = '';
-                if (item.safetyLinks && item.safetyLinks.length > 0) {
-                    safetyLinksHTML = `
-                        <div class="safety-links pt-2"> <!-- Removed mt-auto, handled by flex grow on desc -->
-                            ${item.safetyLinks.map(link => `
-                                <a href="${link.url}" target="_blank" title="${link.title || link.text}">
-                                    <i class="${link.icon || 'bi-link-45deg'}"></i>${link.text}
-                                </a>
-                            `).join('')}
-                        </div>`;
-                }
-
-                 // *** UPDATED: Use subCategoryIcon/Text with fallbacks ***
-                 // Fallback chain: Use item.subCategoryIcon if available, otherwise use the main category icon,
-                 // otherwise use a generic 'info' icon as the final fallback.
-                 const subIcon = item.subCategoryIcon || categoryIcons[item.category] || 'bi-info-circle';
-                 // Fallback: Use item.subCategoryText if available, otherwise use the main category name.
-                 const subText = item.subCategoryText || item.category;
-
-                col.innerHTML = `
-                    <div class="card flex-fill ${isInactive ? 'inactive-card' : ''}" id="${item.cardId}">
-                        <div class="card-body d-flex flex-column"> <!-- Flex column for card body -->
-                            ${isLab ? `
-                                <div class="title-logo-container">
-                                    <h5 class="card-title mb-0">
-                                        <a href="${item.url}" target="_blank" title="Visit the ${item.name} website">${item.name}</a>
-                                        <span class="badge importance-badge imp-${item.importance}" title="Importance Score: ${item.importance}">${item.importance}</span>
-                                    </h5>
-                                    ${item.logoUrl ? `<img src="${item.logoUrl}" alt="${item.name} Logo" class="ai-lab-logo">` : ''}
-                                </div>
-                            ` : `
-                                <h5 class="card-title">
-                                    <a href="${item.url}" target="_blank" title="Visit the ${item.name} website">${item.name}</a>
-                                    <span class="badge importance-badge imp-${item.importance}" title="Importance Score: ${item.importance}">${item.importance}</span>
-                                </h5>
-                            `}
-                            <div class="category-info">
-                                <i class="${subIcon} category-icon" title="${item.category}"></i> <!-- Title attribute still shows main category for context -->
-                                <span class="category-text">${subText}</span> <!-- Display subcategory text or main category name -->
+        container.innerHTML = CATEGORIES.map(cat => {
+            const items = data.filter(d => d.category === cat.key)
+                .sort((a, b) => b.importance - a.importance || a.name.localeCompare(b.name));
+            if (!items.length) return '';
+            const navLink = document.querySelector(`#category-nav a[href="#${sectionId(cat.key)}"]`);
+            navLink.insertAdjacentHTML('beforeend', `<span class="count">${items.length}</span>`);
+            return `
+                <section id="${sectionId(cat.key)}">
+                    <h2><i class="${cat.icon}" aria-hidden="true"></i>${cat.title}</h2>
+                    <div class="card-grid">${items.map(item => `
+                        <article class="org-card ${cat.key === 'Inactive' ? 'inactive-card' : ''}">
+                            <div class="org-head">
+                                <h3><a href="${item.url}" target="_blank" rel="noopener">${item.name}</a></h3>
+                                ${item.logoUrl ? `<img src="${item.logoUrl}" alt="" class="ai-lab-logo" loading="lazy" onerror="this.remove()">` : ''}
+                                ${badge(item.importance)}
                             </div>
-                            <p class="card-text flex-grow-1">${item.description}</p> <!-- Allow description to grow -->
-                            ${safetyLinksHTML} <!-- Safety links will be pushed down by description growth -->
-                        </div>
+                            <p class="org-type"><i class="${item.subCategoryIcon || cat.icon}" aria-hidden="true"></i>${item.subCategoryText || cat.key}</p>
+                            <p class="org-desc">${item.description}</p>
+                            ${safetyLinks(item)}
+                        </article>`).join('')}
                     </div>
-                `;
-                row.appendChild(col);
-            });
-
-            container.appendChild(section);
-            // Add divider logic
-             const nextCategoryIndex = categoryOrder.indexOf(category) + 1;
-             const nextPopulatedCategory = categoryOrder.slice(nextCategoryIndex).find(cat => data.some(d => d.category === cat));
-             if (nextPopulatedCategory && category !== "Inactive") { // Don't add divider after last real category
-                  const divider = document.createElement('hr');
-                  divider.className = 'my-4'; // Bootstrap margin utility
-                  container.appendChild(divider);
-             }
-        });
+                </section>`;
+        }).join('');
+        trackCurrentCategory();
+        // Sections are built here, so a deep link has to be resolved after rendering
+        if (location.hash.startsWith('#list-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
 
-    function renderMapView(data) {
-        mapRendered = true; // Mark map as rendered
-        const mapContainer = document.getElementById('map-container');
-        const svg = d3.select("#map-svg");
-        svg.selectAll("*").remove(); // Clear previous map elements
-
-        let width = mapContainer.clientWidth;
-        let height = mapContainer.clientHeight;
-        if (width <= 0 || height <= 0) {
-            console.warn("Map container has zero dimensions. Map rendering aborted.");
-            d3.select(mapContainer).html('<p class="text-muted text-center p-5">Map cannot be displayed (container not visible or has no size).</p>');
-            return;
-        }
-
-        const defs = svg.append("defs");
-        // Add Filters (same as before)
-        defs.html(`
-            <filter id="drop-shadow" x="-50%" y="-50%" width="200%" height="200%"> <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/> <feOffset in="blur" dx="2" dy="2" result="offsetBlur"/> <feFlood flood-color="#333" flood-opacity="0.4" result="offsetColor"/> <feComposite in="offsetColor" in2="offsetBlur" operator="in" result="offsetBlurColored"/> <feMerge> <feMergeNode in="offsetBlurColored"/> <feMergeNode in="SourceGraphic"/> </feMerge> </filter>
-            <filter id="drop-shadow-selected" x="-50%" y="-50%" width="200%" height="200%"> <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/> <feOffset in="blur" dx="3" dy="3" result="offsetBlur"/> <feFlood flood-color="#000" flood-opacity="0.5" result="offsetColor"/> <feComposite in="offsetColor" in2="offsetBlur" operator="in" result="offsetBlurColored"/> <feMerge> <feMergeNode in="offsetBlurColored"/> <feMergeNode in="SourceGraphic"/> </feMerge> </filter>
-        `);
-        const mainGroup = svg.append("g");
-        const tooltip = d3.select("#tooltip");
-
-        if (!data || data.length === 0) {
-            console.warn("No data available for map view.");
-            d3.select(mapContainer).html('<p class="text-muted text-center p-5">No data to display in map view.</p>');
-            return;
-        }
-
-        const categories = categoryOrder.filter(cat => data.some(d => d.category === cat));
-        const colorScale = d3.scaleOrdinal().domain(categories).range(categories.map(cat => categoryColors[cat] || '#ccc'));
-
-        // --- Size Scale based on Importance ---
-        // Importance 5 (most important) -> largest size (e.g., 25)
-        // Importance 1 (least important) -> smallest size (e.g., 8)
-        const sizeScale = d3.scaleSqrt()
-                            .domain([1, 5]) // Input: Importance score
-                            .range([8, 25]); // Output: Radius (small to large)
-
-
-        // Define Category Cluster Centers (logic moved to handleResize to be calculated dynamically)
-        // Calculate initial centers immediately if map is visible
-        if (mapContainer.clientWidth > 0 && mapContainer.clientHeight > 0) {
-            calculateClusterCenters(width, height, categories);
-        }
-
-
-        // Create Radial Gradients (same as before)
-        categories.forEach(category => {
-             const baseColor = d3.color(colorScale(category));
-             if (!baseColor) return;
-             const gradientId = `grad-${category.replace(/[\/\s]+/g, '-')}`;
-             const radialGradient = defs.append("radialGradient").attr("id", gradientId);
-             radialGradient.append("stop").attr("offset", "0%").attr("stop-color", baseColor.brighter(1.5));
-             radialGradient.append("stop").attr("offset", "100%").attr("stop-color", baseColor.darker(0.5));
-        });
-        // Add default gradient for potential 'Inactive' or uncategorized
-        const inactiveColor = categoryColors['Inactive'] || '#cccccc';
-        const inactiveGradientId = `grad-Inactive`;
-        if(!defs.select(`#${inactiveGradientId}`).node()){ // Add only if not already added
-             const inactiveRadialGradient = defs.append("radialGradient").attr("id", inactiveGradientId);
-             inactiveRadialGradient.append("stop").attr("offset", "0%").attr("stop-color", d3.color(inactiveColor).brighter(1));
-             inactiveRadialGradient.append("stop").attr("offset", "100%").attr("stop-color", d3.color(inactiveColor).darker(0.5));
-         }
-
-
-        // Force Simulation with Clustering
-        const simulation = d3.forceSimulation(data)
-            .force("charge", d3.forceManyBody().strength(-100)) // Adjusted strength
-             // Collision radius depends on size scale
-            .force("collide", d3.forceCollide().radius(d => sizeScale(d.importance) + 5).strength(0.7)) // Adjusted strength
-            .force("center", d3.forceCenter(width / 2, height / 2).strength(0.02)) // Low center strength
-            .force("x", d3.forceX(d => categoryCenters[d.category || 'Inactive']?.x ?? width / 2).strength(0.08)) // Cluster X
-            .force("y", d3.forceY(d => categoryCenters[d.category || 'Inactive']?.y ?? height / 2).strength(0.08)) // Cluster Y
-            .on("tick", ticked);
-
-
-        // Drawing Elements
-        let node = mainGroup.selectAll(".node")
-            .data(data, d => d.id)
-            .join("g")
-              .attr("class", "node")
-              .attr("cursor", "pointer")
-              .call(drag(simulation));
-
-        node.append("circle")
-            .attr("r", d => sizeScale(d.importance))
-            .attr("fill", d => `url(#grad-${(d.category || 'Inactive').replace(/[\/\s]+/g, '-')})`);
-
-        // Add Icon Text
-        node.append("text")
-            .attr("class", d => `node-icon ${d.icon || 'bi-question-circle'}`)
-            .attr("dy", "0.1em") // Small vertical adjustment for centering
-            // Icon size can optionally scale slightly with importance
-            .style("font-size", d => `${Math.max(10, 6 + (d.importance*1.5))}px`) // Example: 1->7.5px, 5->13.5px (adjust multiplier)
-            .text(d => {
-                 // Use the main category icon from the `icon` property added during data processing
-                 // Map icon class name to Unicode character using Bootstrap Icons cheatsheet/font
-                 switch(d.icon) {
-                    case 'bi-robot': return '\uf6ec';
-                    case 'bi-mortarboard-fill': return '\uf447';
-                    case 'bi-building-gear': return '\ue124';
-                    case 'bi-megaphone-fill': return '\uf49a';
-                    case 'bi-broadcast-pin': return '\ue120';
-                    case 'bi-cash-stack': return '\uf240';
-                    case 'bi-person-workspace': return '\uf4e2';
-                    case 'bi-diagram-3-fill': return '\uf305';
-                    case 'bi-graph-up-arrow': return '\ue3f0';
-                    case 'bi-slash-circle-fill': return '\uf582';
-                    case 'bi-question-circle': return '\uf518'; // Default icon
-                    default: return '\uf518'; // question-circle
-                }
+    function trackCurrentCategory() {
+        const nav = document.getElementById('category-nav');
+        const sections = [...document.querySelectorAll('#list-view-content section')];
+        let current = null, queued = false;
+        const update = () => {
+            queued = false;
+            if (!nav.offsetParent) return; // map view is showing
+            const atEnd = window.scrollY > 0 && sections.at(-1).getBoundingClientRect().bottom <= window.innerHeight;
+            const active = atEnd ? sections.at(-1) : sections.findLast(s => s.getBoundingClientRect().top <= 120) || sections[0];
+            if (active === current) return;
+            current = active;
+            nav.querySelectorAll('a').forEach(a => {
+                const on = a.hash === `#${active.id}`;
+                a.classList.toggle('current', on);
+                if (!on) { a.removeAttribute('aria-current'); return; }
+                a.setAttribute('aria-current', 'true');
+                // Keep the active chip visible in the phone layout's scrolling row
+                nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 });
             });
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        update();
+    }
 
-        // Add Label Text
-        node.append("text")
-            .attr("class", "node-label")
-            .text(d => d.name || "Unknown")
-             // Label offset uses the size scale
-            .attr("dy", d => sizeScale(d.importance) + 10) // Position below circle
-            .style("display", "none"); // Initially hidden, shown on zoom
+    // --- Map view ---
+    // Largest font size (and line breaks) at which a name fits inside a circle of radius r
+    function fitName(name, r) {
+        const words = name.split(/\s+/);
+        let best = { size: 0, lines: [name] };
+        for (let max = 4; max <= name.length + 1; max++) {
+            const lines = [];
+            words.forEach(w => {
+                if (lines.length && `${lines.at(-1)} ${w}`.length <= max) lines[lines.length - 1] += ` ${w}`;
+                else lines.push(w);
+            });
+            // Farthest text corner from the center, for a 1px font (0.64em wide glyphs, slightly generous)
+            const corner = Math.max(...lines.map((line, i) =>
+                Math.hypot(line.length * 0.64 / 2, (Math.abs(i - (lines.length - 1) / 2) + 0.5) * 1.1)));
+            const size = Math.min(r * 0.95 / corner, r * 0.5);
+            if (size > best.size) best = { size, lines };
+        }
+        return best;
+    }
 
+    function createMap(data) {
+        const container = document.getElementById('map-container');
+        const infoPanel = document.getElementById('info-panel');
+        const tooltip = d3.select('#tooltip');
+        const svg = d3.select('#map-svg');
+        const root = svg.append('g');
+        const radius = d3.scaleSqrt().domain([1, 5]).range([8, 25]);
+        const PAD = 3, LABEL_SPACE = 26;
+        const present = CATEGORIES.filter(c => data.some(d => d.category === c.key));
+        const visible = new Set(present.map(c => c.key));
 
-        // --- Interactivity (Click, Hover, Tooltip, Info Panel - same as before) ---
-        const infoPanel = d3.select("#info-panel");
-        const infoName = d3.select("#info-name");
-        const infoCategory = d3.select("#info-category");
-        const infoImportance = d3.select("#info-importance");
-        const infoDescription = d3.select("#info-description");
-        const infoLink = d3.select("#info-link");
-        const infoSafetyLinks = d3.select("#info-safety-links");
-
-        node.on("click", (event, d) => {
-            event.stopPropagation();
-            node.classed("selected", n => n && n.id === d.id); // Check n exists
-            showInfo(d);
-            tooltip.style("opacity", 0);
-        });
-        svg.on("click", () => {
-            node.classed("selected", false);
-            infoPanel.style("display", "none");
-            tooltip.style("opacity", 0);
-        });
-
-        node.on("mouseover", (event, d) => {
-            if (d3.select(event.currentTarget).classed("selected")) return;
-            tooltip.style("opacity", 1)
-                   .html(`
-                       <strong>${d.name || 'N/A'}</strong>
-                       <div class="tooltip-details">${d.category || 'N/A'} | Imp: ${d.importance || 'N/A'}</div>
-                       <div class="tooltip-desc">${d.description || 'No description.'}</div>
-                   `);
-        })
-        .on("mousemove", (event) => {
-             const [svgX, svgY] = d3.pointer(event, document.body);
-             const tipRect = tooltip.node().getBoundingClientRect();
-             let x = svgX + 15;
-             let y = svgY + 15;
-             // Keep tooltip within viewport bounds
-             const margin = 5; // Small margin from edge
-             if (x + tipRect.width > window.innerWidth - margin) x = svgX - tipRect.width - 15;
-             if (y + tipRect.height > window.innerHeight - margin) y = svgY - tipRect.height - 15;
-             if (x < margin) x = margin;
-             if (y < margin) y = margin;
-             tooltip.style("left", `${x}px`).style("top", `${y}px`);
-         })
-        .on("mouseout", () => {
-            tooltip.style("opacity", 0);
+        // Pack each category into its own circle once; layout() only moves the circles around
+        const clusters = present.map(cat => {
+            const nodes = data.filter(d => d.category === cat.key).sort((a, b) => b.importance - a.importance);
+            nodes.forEach(d => { d.r = radius(d.importance) + PAD; });
+            d3.packSiblings(nodes);
+            return { ...cat, nodes, r: d3.packEnclose(nodes).r };
         });
 
-        function showInfo(d) {
-            if (!d) return; // Safety check
-            infoName.text(d.name || "N/A");
-            infoCategory.text(d.category || "N/A");
-            infoImportance.html(`<span class="badge imp-${d.importance}">${d.importance || 'N/A'}</span>`);
-            infoDescription.text(d.description || "No description available.");
-            infoLink.attr("href", d.url).style("display", d.url ? "inline-block" : "none");
-            if (d.url) { infoLink.attr("href", d.url); }
+        const cluster = root.selectAll('.cluster').data(clusters).join('g').attr('class', 'cluster');
+        const clusterLabel = cluster.append('text').attr('class', 'cluster-label').attr('y', c => -c.r - 8).text(c => c.key);
 
-             infoSafetyLinks.html('');
-             if (d.safetyLinks && d.safetyLinks.length > 0) {
-                 infoSafetyLinks.append('h6').text('Safety Links:');
-                 d.safetyLinks.forEach(link => {
-	                     infoSafetyLinks.append('a')
-	                         .attr('href', link.url)
-	                         .attr('target', '_blank')
-	                         .attr('title', link.title || link.text)
-	                         .html(`<i class="${link.icon || 'bi-link-45deg'}"></i> ${link.text}`);
-                 });
-             }
-            infoPanel.style("display", "block");
-        }
+        const node = cluster.selectAll('.node').data(c => c.nodes).join('g')
+            .attr('class', 'node')
+            .attr('transform', d => `translate(${d.x},${d.y})`);
+        node.append('circle').attr('r', d => d.r - PAD).attr('fill', d => categoryByKey[d.category].color);
+        node.append('text').attr('class', 'node-icon')
+            .style('font-size', d => `${(d.r - PAD) * 0.95}px`)
+            .attr('fill', d => iconColor(d.category))
+            .text(d => categoryByKey[d.category].glyph);
+        const icon = node.selectAll('.node-icon');
+        // Names are wrapped to fit inside their circle, so they never collide
+        const label = node.append('text').attr('class', 'node-label').attr('fill', d => iconColor(d.category));
+        label.each(function (d) {
+            const fit = fitName(d.name, d.r - PAD);
+            d.labelSize = fit.size;
+            d3.select(this).style('font-size', `${fit.size}px`).selectAll('tspan').data(fit.lines).join('tspan')
+                .attr('x', 0).attr('y', (_, i) => (i - (fit.lines.length - 1) / 2) * fit.size * 1.1)
+                .text(line => line);
+        });
 
-        function ticked() {
-            node.attr("transform", d => {
-                 // Optional: Add boundary constraints if nodes escape view greatly
-                 const radius = sizeScale(d.importance);
-                 d.x = Math.max(radius + 10, Math.min(width - radius - 10, d.x)); // Add margin
-                 d.y = Math.max(radius + 10, Math.min(height - radius - 10, d.y)); // Add margin
-                 return `translate(${d.x},${d.y})`
-             });
-        }
-
-        // Drag behavior
-        function drag(simulation) {
-          function dragstarted(event, d) {
-            if (!event.active) simulation.alphaTarget(0.3).restart();
-            d.fx = d.x;
-            d.fy = d.y;
-            tooltip.style("opacity", 0);
-            d3.select(this).raise(); // Bring dragged node to front
-          }
-          function dragged(event, d) {
-            d.fx = event.x;
-            d.fy = event.y;
-          }
-          function dragended(event, d) {
-            if (!event.active) simulation.alphaTarget(0);
-            // Keep node fixed if it was selected, otherwise release
-             if (!d3.select(this).classed('selected')) {
-                 d.fx = null;
-                 d.fy = null;
-             }
-          }
-          return d3.drag().on("start", dragstarted).on("drag", dragged).on("end", dragended);
-        }
-
-        // Zoom behavior
         const zoom = d3.zoom()
-            .scaleExtent([0.15, 6]) // Adjusted zoom range
-            .on("zoom", (event) => {
-                mainGroup.attr("transform", event.transform);
-                tooltip.style("opacity", 0);
-                // Show labels only when zoomed in sufficiently
-                const k = event.transform.k;
-                node.selectAll(".node-label").style("display", k > 0.7 ? null : "none");
+            .scaleExtent([0.2, 12])
+            // Plain wheel and one-finger swipes keep scrolling the page
+            .filter(e => e.type === 'wheel' ? e.ctrlKey || e.metaKey : e.touches ? e.touches.length > 1 : !e.button)
+            .on('zoom', ({ transform }) => {
+                root.attr('transform', transform);
+                tooltip.style('opacity', 0);
+                // A name replaces the icon once it is large enough to read
+                const k = transform.k, readable = d => d.labelSize * k >= 8.5;
+                label.style('display', d => readable(d) ? null : 'none');
+                icon.style('display', d => readable(d) ? 'none' : null);
+                clusterLabel.style('font-size', `${14 / Math.max(1, k)}px`);
             });
-        svg.call(zoom);
-        // Maybe set initial zoom slightly out? Optional.
-        // svg.call(zoom.transform, d3.zoomIdentity.translate(width * 0.1, height * 0.1).scale(0.8));
+        svg.call(zoom).on('dblclick.zoom', null);
 
-
-        // --- Filtering & Legend (same as before) ---
-        const filterContainer = d3.select("#filter-controls");
-        filterContainer.html('');
-        categories.forEach(category => {
-             const filterId = `filter-${category.replace(/[\/\s]+/g, '-')}`;
-             filterContainer.append("div")
-                 .attr("class", "form-check")
-                 .html(`<input class="form-check-input category-filter" type="checkbox" value="${category}" id="${filterId}" checked>
-                        <label class="form-check-label" for="${filterId}">${category}</label>`);
-         });
-        d3.selectAll(".category-filter").on("change", updateFilters);
-
-        const legendContainer = d3.select("#legend");
-        legendContainer.html('');
-        categories.forEach(category => {
-             const iconClass = categoryIcons[category] || 'bi-question-circle';
-             // Get the Unicode character for the icon (using the same switch as for node icons)
-             let iconChar = '';
-             switch(iconClass) {
-                 case 'bi-robot': iconChar = '\uf6ec'; break;
-                 case 'bi-mortarboard-fill': iconChar = '\uf447'; break;
-                 case 'bi-building-gear': iconChar = '\ue124'; break;
-                 case 'bi-megaphone-fill': iconChar = '\uf49a'; break;
-                 case 'bi-broadcast-pin': iconChar = '\ue120'; break;
-                 case 'bi-cash-stack': iconChar = '\uf240'; break;
-                 case 'bi-person-workspace': iconChar = '\uf4e2'; break;
-                 case 'bi-diagram-3-fill': iconChar = '\uf305'; break;
-                 case 'bi-graph-up-arrow': iconChar = '\ue3f0'; break;
-                 case 'bi-slash-circle-fill': iconChar = '\uf582'; break;
-                 case 'bi-question-circle': iconChar = '\uf518'; break;
-                 default: iconChar = '\uf518';
-             }
-
-             legendContainer.append("div")
-                 .attr("class", "legend-item")
-                 // Use the iconChar inside the box
-                 .html(`<span class="legend-color-box" style="background-color: ${colorScale(category)};">
-                            <i style="font-family: 'bootstrap-icons'; font-style: normal; font-weight: normal; speak: none; display: inline-block; text-decoration: inherit; width: 1em; height: 1em; text-align: center; font-variant: normal; text-transform: none; line-height: 1em; vertical-align: -0.125em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-size: 10px; color: rgba(0, 0, 0, 0.6); text-shadow: 0 0 1px rgba(255,255,255,0.5);">${iconChar}</i>
-                        </span>
-                        <span>${category}</span>`);
-        });
-
-        function updateFilters() {
-            const selectedCategories = new Set();
-            d3.selectAll(".category-filter:checked").each(function() {
-                selectedCategories.add(this.value);
-            });
-            node.style("display", d => selectedCategories.has(d.category) ? null : "none");
-
-            // Hide info panel if its node's category is deselected
-            if (infoPanel.style("display") === "block") {
-                const selectedNode = d3.select(".node.selected");
-                if (!selectedNode.empty()) {
-                    const selectedNodeData = selectedNode.datum();
-                     if (selectedNodeData && !selectedCategories.has(selectedNodeData.category)) {
-                        selectedNode.classed("selected", false); // Deselect node visually
-                        infoPanel.style("display", "none"); // Hide panel
-                    }
-                }
+        // Break clusters into centered rows, choosing the row count that fills the view best
+        function layout() {
+            const width = container.clientWidth, height = container.clientHeight - 48; // strip kept clear for the zoom buttons
+            if (!width || height <= 0) return;
+            const shown = clusters.filter(c => visible.has(c.key));
+            cluster.style('display', c => visible.has(c.key) ? null : 'none');
+            if (!shown.length) return;
+            const cellWidth = c => Math.max(c.r * 2, c.key.length * 9) + 16;
+            const rowWidth = row => d3.sum(row, cellWidth);
+            const rowHeight = row => d3.max(row, c => c.r * 2) + LABEL_SPACE + 10;
+            let best = null;
+            const total = rowWidth(shown);
+            for (let n = 1; n <= shown.length; n++) {
+                const rows = [[]];
+                shown.forEach(c => {
+                    const row = rows.at(-1);
+                    if (row.length && rowWidth(row) + cellWidth(c) / 2 > total / n && rows.length < n) rows.push([c]);
+                    else row.push(c);
+                });
+                const w = d3.max(rows, rowWidth), h = d3.sum(rows, rowHeight);
+                const scale = Math.min((width - 16) / w, (height - 16) / h, 2);
+                if (!best || scale > best.scale) best = { rows, w, h, scale };
             }
-            // Briefly reheat simulation if filters change to adjust layout slightly
-             if(simulation) simulation.alpha(0.1).restart();
-         }
-
-        // --- Resize Handling ---
-        let resizeTimer;
-        function handleResize() {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => {
-                const currentWidth = mapContainer.clientWidth;
-                const currentHeight = mapContainer.clientHeight;
-                // Only resize if map is rendered and container has valid dimensions
-                if (currentWidth <= 0 || currentHeight <= 0 || !mapRendered) return;
-
-                width = currentWidth;
-                height = currentHeight;
-
-                // Recalculate cluster centers on resize
-                calculateClusterCenters(width, height, categories);
-
-                if (data && data.length > 0 && simulation) { // Check simulation exists
-                    svg.attr("width", width).attr("height", height);
-                    // Update forces that depend on width/height
-                    simulation.force("center", d3.forceCenter(width / 2, height / 2).strength(0.02));
-                    simulation.force("x").x(d => categoryCenters[d.category || 'Inactive']?.x ?? width / 2);
-                    simulation.force("y").y(d => categoryCenters[d.category || 'Inactive']?.y ?? height / 2);
-
-                    simulation.alpha(0.3).restart(); // Reheat simulation
-                }
-            }, 250);
+            let y = 0;
+            best.rows.forEach(row => {
+                const h = rowHeight(row);
+                let x = (best.w - rowWidth(row)) / 2;
+                row.forEach(c => {
+                    const w = cellWidth(c);
+                    c.x = x + w / 2;
+                    c.y = y + LABEL_SPACE + (h - LABEL_SPACE - 10) / 2;
+                    x += w;
+                });
+                y += h;
+            });
+            cluster.attr('transform', c => `translate(${c.x},${c.y})`);
+            const fitScale = best.scale;
+            svg.call(zoom.transform, d3.zoomIdentity
+                .translate((width - best.w * fitScale) / 2, (height - best.h * fitScale) / 2)
+                .scale(fitScale));
         }
-        window.addEventListener('resize', handleResize);
-        // Call handleResize once initially IF the map tab is active
-        // Moved this logic to DOMContentLoaded where dataLoaded is checked
+
+        function closeInfo() {
+            node.classed('selected', false);
+            infoPanel.hidden = true;
+        }
+        function showInfo(d) {
+            infoPanel.innerHTML = `
+                <button type="button" class="btn-close" aria-label="Close details"></button>
+                <h3>${d.name}</h3>
+                <p>${badge(d.importance)} ${d.subCategoryText || d.category}</p>
+                <p>${d.description}</p>
+                <a href="${d.url}" target="_blank" rel="noopener">Visit website <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i></a>
+                ${safetyLinks(d)}`;
+            infoPanel.querySelector('.btn-close').addEventListener('click', closeInfo);
+            infoPanel.hidden = false;
+            infoPanel.scrollTop = 0;
+        }
+
+        node.on('click', (event, d) => {
+            event.stopPropagation();
+            node.classed('selected', n => n === d);
+            tooltip.style('opacity', 0);
+            // Open the panel on the opposite side from the selected circle
+            const box = container.getBoundingClientRect(), at = event.currentTarget.getBoundingClientRect();
+            infoPanel.classList.toggle('at-left', at.left + at.width / 2 > box.left + box.width / 2);
+            infoPanel.classList.toggle('at-top', at.top + at.height / 2 > box.top + box.height / 2);
+            showInfo(d);
+        }).on('pointermove', (event, d) => {
+            if (event.pointerType !== 'mouse' || event.buttons) return;
+            tooltip.html(`<strong>${d.name}</strong>${d.category} · importance ${d.importance}<div class="tooltip-desc">${d.description}</div>`);
+            const box = tooltip.node().getBoundingClientRect();
+            const x = event.clientX + 15 + box.width > window.innerWidth ? event.clientX - box.width - 15 : event.clientX + 15;
+            const y = event.clientY + 15 + box.height > window.innerHeight ? event.clientY - box.height - 15 : event.clientY + 15;
+            tooltip.style('left', `${Math.max(5, x)}px`).style('top', `${Math.max(5, y)}px`).style('opacity', 1);
+        }).on('pointerleave', () => tooltip.style('opacity', 0));
+        svg.on('click', closeInfo);
+
+        // Filters double as the color legend
+        const filters = document.getElementById('filter-controls');
+        filters.innerHTML = clusters.map(c => `
+            <label><input class="form-check-input" type="checkbox" value="${c.key}" checked>
+                <span class="legend-color-box" style="background:${c.color};color:${iconColor(c.key)}"><i class="${c.icon}" aria-hidden="true"></i></span>
+                ${c.key} <span class="count">${c.nodes.length}</span></label>`).join('');
+        const boxes = [...filters.querySelectorAll('input')];
+        const applyFilters = () => {
+            visible.clear();
+            boxes.filter(b => b.checked).forEach(b => visible.add(b.value));
+            closeInfo();
+            layout();
+        };
+        const setAll = checked => { boxes.forEach(b => { b.checked = checked; }); applyFilters(); };
+        filters.addEventListener('change', applyFilters);
+        document.getElementById('filter-all').addEventListener('click', () => setAll(true));
+        document.getElementById('filter-none').addEventListener('click', () => setAll(false));
+
+        document.getElementById('zoom-in').addEventListener('click', () => svg.call(zoom.scaleBy, 1.5));
+        document.getElementById('zoom-out').addEventListener('click', () => svg.call(zoom.scaleBy, 1 / 1.5));
+        document.getElementById('zoom-fit').addEventListener('click', layout);
+
+        // Re-fit on real size changes; also runs once on observe, and skips the hidden (0x0) state
+        let lastSize = '';
+        new ResizeObserver(() => {
+            const size = `${container.clientWidth}x${container.clientHeight}`;
+            if (!container.clientWidth || size === lastSize) return;
+            lastSize = size;
+            layout();
+        }).observe(container);
     }
 
-    // --- Helper Function for Cluster Centers ---
-    function calculateClusterCenters(w, h, cats) {
-         const numCategories = cats.filter(c => c !== 'Inactive').length; // Don't count inactive for positioning
-         // Simple circular arrangement - adjust as needed (grid, ellipse etc.)
-         const clusterRadiusX = Math.min(w, h) / 3.0; // Base radius on smaller dimension, adjust factor
-         const clusterRadiusY = clusterRadiusX; // Keep it circular for now
-         const angleStep = (2 * Math.PI) / Math.max(1, numCategories); // Avoid division by zero
-
-         categoryCenters = cats.reduce((acc, category, i) => {
-             if (category === 'Inactive') {
-                 acc[category] = { x: w / 2, y: h / 2 + clusterRadiusY * 1.2 }; // Position Inactive below center
-             } else {
-                 // Calculate index excluding 'Inactive' if it exists before current cat
-                 const activeIndex = cats.slice(0, i).filter(c => c !== 'Inactive').length;
-                 acc[category] = {
-                     x: w / 2 + clusterRadiusX * Math.cos(activeIndex * angleStep - Math.PI / 2), // Offset start angle (top)
-                     y: h / 2 + clusterRadiusY * Math.sin(activeIndex * angleStep - Math.PI / 2)
-                 };
-             }
-             return acc;
-         }, {});
-         // Ensure 'Inactive' always has a center defined, even if not in cats list initially
-         if (!categoryCenters['Inactive']) {
-             categoryCenters['Inactive'] = { x: w / 2, y: h / 2 + clusterRadiusY * 1.2 };
-         }
-     }
-
-
-    // --- Initial Load ---
-    document.addEventListener('DOMContentLoaded', () => {
-        let dataLoaded = false;
-        // Check if aiSafetyData was successfully created and has items
-        if (typeof aiSafetyData !== 'undefined' && aiSafetyData && aiSafetyData.length > 0) {
-             renderListView(aiSafetyData); // Render list view first
-             dataLoaded = true;
-        } else {
-             const listContainer = document.getElementById('list-view-content');
-             if (listContainer) {
-                 listContainer.innerHTML = ''; // Clear spinner
-                 if (typeof rawAiSafetyData === 'undefined') {
-                     listContainer.innerHTML = '<p class="text-danger text-center">Error: Could not load data from data.js.</p>';
-                 } else {
-                    listContainer.innerHTML = '<p class="text-muted text-center">No AI Safety data available.</p>';
-                 }
-             }
-             console.error("AI Safety Data is missing, empty, or could not be processed.");
-         }
-
-         const mapTabEl = document.getElementById('map-tab');
-         const mapPaneEl = document.getElementById('map-view-pane');
-
-         // Initial render if map tab is active *and* data loaded
-         if (mapTabEl && mapPaneEl && mapPaneEl.classList.contains('active') && dataLoaded && !mapRendered) {
-             // Need a slight delay for the tab pane dimensions to be calculated correctly sometimes
-             setTimeout(() => {
-                 renderMapView(aiSafetyData);
-                 window.dispatchEvent(new Event('resize')); // Trigger resize calc after render
-             }, 50);
-         }
-
-         // Add listener to render/resize map when its tab becomes visible
-         if (mapTabEl) {
-             mapTabEl.addEventListener('shown.bs.tab', function (event) {
-                 // Render map if data is loaded but map hasn't been rendered yet
-                 if(dataLoaded && !mapRendered) {
-                      // Delay needed here too for dimensions
-                      setTimeout(() => {
-                         renderMapView(aiSafetyData);
-                         window.dispatchEvent(new Event('resize')); // Trigger resize after initial render on tab show
-                      }, 50);
-                 } else if (mapRendered) {
-                     // If already rendered, just ensure layout/centers/zoom are correct
-                     window.dispatchEvent(new Event('resize'));
-                 }
-             });
-         }
-
-         // Add smooth scrolling for category nav links
-         document.querySelectorAll('#category-nav a').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href').substring(1); // Get ID without '#'
-                const targetElement = document.getElementById(targetId);
-                if (targetElement) {
-                    // Get the list pane element for scrolling
-                    const listPane = document.getElementById('list-view-pane');
-                    if (listPane) {
-                        // Calculate position relative to the scrollable container
-                        const offsetTop = targetElement.offsetTop - listPane.offsetTop;
-                        // Add a small top margin/padding adjustment if needed (e.g., 10px)
-                        const scrollPadding = 10;
-                        listPane.scrollTo({
-                            top: offsetTop - scrollPadding,
-                            behavior: 'smooth'
-                        });
-                    }
-                }
-            });
-        });
-     });
+    renderListView(aiSafetyData);
+    document.getElementById('map-tab').addEventListener('shown.bs.tab', () => createMap(aiSafetyData), { once: true });
   </script>
-  
+
    <footer class="container text-center pb-3">
   <div class="mb-3">
     <a class="mx-2" href="ai-frontier.html" target="_blank" title="Frontier AI Labs Guide">
       <i class="bi bi-buildings"></i>
       Frontier AI Labs Guide
     </a>
-    <a class="mx-2" href="ai-risk-timeline.html" target="_blank" title="Ai Risk Timeline">
-      <i class="bi bi-brain"></i>
-      Ai Risk Timeline
+    <a class="mx-2" href="ai-risk-timeline.html" target="_blank" title="AI Risk Timeline">
+      <i class="bi bi-clock-history"></i>
+      AI Risk Timeline
     </a>
-    <a class="mx-2" href="airisk.html" target="_blank" title="Airisk">
-      <i class="bi bi-brain"></i>
-      Airisk
+    <a class="mx-2" href="airisk.html" target="_blank" title="AI Existential Risk Cheatsheet">
+      <i class="bi bi-exclamation-octagon"></i>
+      AI Existential Risk
     </a>
   </div>
   <p class="mb-2">
